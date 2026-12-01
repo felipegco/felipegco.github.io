@@ -1,7 +1,3 @@
-// Cena 3D de como o e-Move planeja uma viagem de carro elétrico:
-// notebook → bateria → pinos no mapa → rota com reserva → estações → viagem feita.
-// O mapa é abstrato (quarteirões e ruas sem cidade), mas as contas são as do e-Move.
-// Tudo é função do progresso da rolagem, então a cena só redesenha quando ele muda.
 import {
     CanvasTexture,
     CatmullRomCurve3,
@@ -23,13 +19,12 @@ import {
 } from 'three';
 import { box, createStage, cylinder, smooth, span } from '@/lib/scene-engine';
 
-// As contas da viagem, as mesmas do texto: Tesla Model 3 (491 km) com 80% de bateria
 const TOTAL_KM = 491;
 const TRIP_KM = 512;
 const RESERVE_KM = TOTAL_KM * 0.2;
-const SAFE_KM = TOTAL_KM * 0.8 - RESERVE_KM; // 294,6 km: até aqui o carro vai sem tocar na reserva
-const SEARCH_KM = RESERVE_KM * 0.95; // o raio da busca na OpenChargeMap
-const STATION_KM = 271; // a estação escolhida, dentro do raio e antes da reserva
+const SAFE_KM = TOTAL_KM * 0.8 - RESERVE_KM;
+const SEARCH_KM = RESERVE_KM * 0.95;
+const STATION_KM = 271;
 
 const LAPTOP = new Vector3(0, 0, 0);
 const BATTERY = new Vector3(6.5, 0, -6);
@@ -38,7 +33,6 @@ const MAP_W = 22;
 const MAP_D = 13;
 const ROAD_Y = 0.13;
 
-// O caminho da origem ao destino, por cima do mapa
 const ROUTE = new CatmullRomCurve3([
     [13.5, 1.8], [15.7, 0.5], [17.8, 1.3], [20, -0.3], [22.2, -1.4], [24.7, -0.6], [27.3, -2.9], [29.8, -2.4],
 ].map(([x, z]) => new Vector3(x, ROAD_Y, z)), false, 'centripetal');
@@ -46,7 +40,6 @@ const ROUTE = new CatmullRomCurve3([
 const SAFE_T = SAFE_KM / TRIP_KM;
 const STATION_T = STATION_KM / TRIP_KM;
 
-// Um pedaço do caminho, para desenhar o trecho seguro e o resto em cores diferentes
 class Part extends Curve {
     constructor(curve, from, to) {
         super();
@@ -58,7 +51,6 @@ class Part extends Curve {
     }
 }
 
-// Números pseudoaleatórios com semente: o mesmo mapa em todo carregamento
 function random(seed) {
     return () => {
         seed = (seed * 16807) % 2147483647;
@@ -78,7 +70,6 @@ function cameraKeys(safePoint) {
     ];
 }
 
-// Tela do e-Move no notebook, desenhada num canvas com a fonte da página
 function drawScreen(ctx, tokens, labels) {
     const { width: w } = ctx.canvas;
     const font = getComputedStyle(document.body).fontFamily;
@@ -128,7 +119,6 @@ function drawScreen(ctx, tokens, labels) {
     ctx.textAlign = 'left';
 }
 
-// Pino de mapa: uma gota invertida
 function pin(material) {
     const group = new Group();
     const tip = new Mesh(new ConeGeometry(0.26, 0.8, 32), material);
@@ -142,9 +132,8 @@ function pin(material) {
 }
 
 function build({ scene, mats, tokens }, labels) {
-    const own = []; // materiais da cena, liberados no dispose
+    const own = [];
 
-    // 0 · Notebook com o e-Move aberto
     const screenCanvas = document.createElement('canvas');
     screenCanvas.width = 1024;
     screenCanvas.height = 640;
@@ -171,7 +160,6 @@ function build({ scene, mats, tokens }, labels) {
     laptop.position.copy(LAPTOP);
     laptop.rotation.y = 0.32;
 
-    // 1 · A bateria do carro: enche até 80% quando a autonomia é calculada
     const battery = new Group();
     const cells = [];
     for (let i = 0; i < 10; i++) {
@@ -185,7 +173,6 @@ function build({ scene, mats, tokens }, labels) {
     battery.add(terminal);
     battery.position.copy(BATTERY);
 
-    // O mapa: uma placa com ruas e quarteirões, mais densos perto da origem e do destino
     const plateMat = new MeshStandardMaterial({ roughness: 0.9, color: new Color(tokens.floor).lerp(new Color(tokens.body), 0.45) });
     own.push(plateMat);
     const map = new Group();
@@ -225,7 +212,6 @@ function build({ scene, mats, tokens }, labels) {
         map.add(block);
     }
 
-    // A rota: o trecho que cabe no alcance seguro em azul, o resto em branco
     const TUBE = 160;
     const RADIAL = 8;
     const tube = (curve, material) => new Mesh(new TubeGeometry(curve, TUBE, 0.07, RADIAL, false), material);
@@ -238,13 +224,11 @@ function build({ scene, mats, tokens }, labels) {
     origin.position.copy(ends[0]).add(new Vector3(-0.5, 0, -0.6));
     destination.position.copy(ends[1]).add(new Vector3(0.4, 0, -0.5));
 
-    // Onde a reserva começa: um anel no chão
     const safePoint = ROUTE.getPointAt(SAFE_T);
     const marker = new Mesh(new RingGeometry(0.32, 0.44, 48), mats.routeLit);
     marker.rotation.x = -Math.PI / 2;
     marker.position.copy(safePoint).setY(0.16);
 
-    // O raio da busca, em escala com o resto do mapa
     const radius = ROUTE.getLength() * (SEARCH_KM / TRIP_KM);
     const areaMat = new MeshBasicMaterial({ color: tokens.accent, transparent: true, opacity: 0.1, depthWrite: false, side: DoubleSide });
     const edgeMat = new MeshBasicMaterial({ color: tokens.accent, transparent: true, opacity: 0.7, depthWrite: false, side: DoubleSide });
@@ -256,7 +240,6 @@ function build({ scene, mats, tokens }, labels) {
     search.add(area, edge);
     search.position.copy(safePoint).setY(0.15);
 
-    // As estações que a busca devolve; a primeira, ao lado da rota, é a escolhida
     const stationPoint = ROUTE.getPointAt(STATION_T);
     const ahead = ROUTE.getTangentAt(STATION_T);
     const side = new Vector3(-ahead.z, 0, ahead.x).normalize().multiplyScalar(0.55);
@@ -279,7 +262,6 @@ function build({ scene, mats, tokens }, labels) {
         return { post, light };
     });
 
-    // O carro, com a carga da bateria numa barra por cima
     const car = new Group();
     const chassis = box(0.9, 0.24, 0.48, mats.ink);
     chassis.position.y = 0.2;
@@ -298,7 +280,6 @@ function build({ scene, mats, tokens }, labels) {
     const here = new Vector3();
     const heading = new Vector3();
 
-    // Onde o carro está (fração da rota) e quanto resta na bateria (0 a 1)
     const PER_T = TRIP_KM / TOTAL_KM;
     const AT_STATION = 0.8 - STATION_T * PER_T;
     function drive(s) {
@@ -312,11 +293,9 @@ function build({ scene, mats, tokens }, labels) {
     }
 
     function update(s) {
-        // 1 · a bateria enche na chegada da câmera
         const lit = Math.round(8 * smooth(span(s, 0.62, 0.98)));
         cells.forEach((cell, i) => { cell.material = i < lit ? mats.accent : mats.dim; });
 
-        // 2 · os pinos caem do alto, primeiro a origem
         const dropA = smooth(span(s, 1.35, 1.8));
         const dropB = smooth(span(s, 1.55, 2.0));
         origin.visible = dropA > 0;
@@ -324,14 +303,12 @@ function build({ scene, mats, tokens }, labels) {
         origin.position.y = 0.1 + (1 - dropA) * 7;
         destination.position.y = 0.1 + (1 - dropB) * 7;
 
-        // 3 · a rota se desenha e o ponto da reserva acende
         const drawn = smooth(span(s, 2.15, 2.85));
         drawTube(safeTube, span(drawn, 0, SAFE_T));
         drawTube(restTube, span(drawn, SAFE_T, 1));
         marker.visible = s > 2.55;
         marker.scale.setScalar(0.4 + 0.6 * smooth(span(s, 2.55, 2.8)));
 
-        // 4 · o raio de busca se abre, as estações sobem e uma é escolhida
         const open = smooth(span(s, 3.12, 3.55));
         const fade = 1 - span(s, 4.4, 4.75);
         search.visible = open > 0 && fade > 0;
@@ -345,7 +322,6 @@ function build({ scene, mats, tokens }, labels) {
             light.material = i === 0 && s > 3.8 ? mats.accent : mats.led;
         });
 
-        // 5 · o carro sai, para na estação, recarrega e chega ao destino
         const { t, level } = drive(s);
         car.visible = gauge.visible = s > 1.7;
         ROUTE.getPointAt(t, here);

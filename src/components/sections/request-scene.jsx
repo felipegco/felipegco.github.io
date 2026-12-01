@@ -1,6 +1,5 @@
 import Scene3D from '@/components/scene-3d';
 
-// Trechos reais dos repositórios do e-Move (back-end e front-end), na ordem do planejamento
 const CODE = {
     range: {
         file: 'VeiculoService.java',
@@ -82,8 +81,6 @@ function Code({ id }) {
     );
 }
 
-// Como o e-Move planeja uma viagem de carro elétrico, etapa por etapa.
-// Abre a página do projeto: o título dela é o nome do e-Move.
 export default function RequestScene({ dict, header }) {
     const { request, work } = dict;
     const emove = work.projects.find((p) => p.id === 'emove');

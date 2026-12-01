@@ -2,14 +2,8 @@
 
 import { useEffect } from 'react';
 
-// Mostra cada [data-reveal] uma vez quando entra na tela, ou quando a página
-// pula por cima dele (link de âncora, rolagem rápida): nesse caso o
-// IntersectionObserver não avisa, então a rolagem confere o que ficou para trás.
-// Sem JavaScript a classe "js" não existe e tudo aparece normalmente.
 export default function RevealObserver() {
     useEffect(() => {
-        // Rede de segurança: o script do <head> põe "js" no <html>, mas se a hidratação
-        // falhar o React redesenha a raiz e a classe some, levando junto todo o layout animado
         document.documentElement.classList.add('js');
 
         const pending = new Set(document.querySelectorAll('[data-reveal]'));

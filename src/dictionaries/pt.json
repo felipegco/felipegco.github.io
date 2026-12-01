@@ -20,13 +20,61 @@
   },
   "work": {
     "title": "Projetos",
+    "categories": {
+      "professional": "Profissionais",
+      "academic": "Acadêmicos",
+      "personal": "Pessoais"
+    },
+    "tabs": "Categorias de projetos",
     "code": "Código",
     "demo": "Ver online",
     "wip": "Em andamento",
     "private": "Repositório privado, projeto de cliente",
     "projects": [
       {
+        "id": "triagem",
+        "category": "professional",
+        "name": "Triagem com IA",
+        "meta": "Automação para clínica",
+        "year": "2026",
+        "desc": "Lembretes de consulta por WhatsApp para uma clínica odontológica. Um modelo de linguagem lê a resposta do paciente e decide entre confirmar e cancelar no sistema de agenda. Quando a resposta é ambígua, a conversa vai para uma pessoa.",
+        "stack": "n8n, Groq API, Ollama com Llama 3.1, Redis"
+      },
+      {
+        "id": "simi",
+        "category": "professional",
+        "wip": true,
+        "name": "SIMI",
+        "meta": "Loja virtual em Next.js",
+        "year": "2026",
+        "desc": "Loja de moda com catálogo por coleções, sacola que fica salva no navegador e pedido fechado pelo WhatsApp da loja.",
+        "stack": "Next.js, TypeScript, Tailwind CSS, Vercel",
+        "demo": "https://simi-store.vercel.app"
+      },
+      {
+        "id": "clinicare",
+        "category": "professional",
+        "name": "CliniCare",
+        "meta": "Site de clínica odontológica",
+        "year": "2025",
+        "desc": "Site de uma clínica odontológica em Rio Claro (SP): serviços, equipe, contato com mapa e agendamento pelo WhatsApp. O cabeçalho é de vidro líquido e refrata a página que passa por baixo dele, inclusive no Safari do iPhone.",
+        "stack": "React 19, Vite 7, React Router, Swiper, Liquid Glass (WebGL)",
+        "code": "https://github.com/felipegco/clinicare-frontend",
+        "demo": "https://felipegco.github.io/clinicare-frontend/"
+      },
+      {
+        "id": "clinicare-guias",
+        "category": "professional",
+        "wip": true,
+        "name": "CliniCare Guias",
+        "meta": "Sistema interno, Django e React",
+        "year": "2026",
+        "desc": "Sistema interno da mesma clínica para pedir ao convênio a autorização dos tratamentos. Busca o paciente pelo CPF em todas as operadoras ao mesmo tempo, monta o plano de tratamento com a cobertura de cada procedimento e envia a guia para pré-aprovação da Odontoprev direto do sistema.",
+        "stack": "Python, Django 5.2, django-ninja, httpx, React 19, Vite, Docker"
+      },
+      {
         "id": "emove",
+        "category": "academic",
         "name": "e-Move",
         "meta": "API Spring Boot",
         "year": "2025",
@@ -37,6 +85,7 @@
       },
       {
         "id": "greentech",
+        "category": "academic",
         "wip": true,
         "name": "GreenTech ERP",
         "meta": "API Django, em equipe",
@@ -46,15 +95,8 @@
         "code": "https://github.com/felipegco/PI_III_2026TB_GreenTech_Backend"
       },
       {
-        "id": "triagem",
-        "name": "Triagem com IA",
-        "meta": "Automação para clínica",
-        "year": "2026",
-        "desc": "Lembretes de consulta por WhatsApp para uma clínica odontológica. Um modelo de linguagem lê a resposta do paciente e decide entre confirmar e cancelar no sistema de agenda. Quando a resposta é ambígua, a conversa vai para uma pessoa.",
-        "stack": "n8n, Groq API, Ollama com Llama 3.1, Redis"
-      },
-      {
         "id": "helmetcrop",
+        "category": "personal",
         "wip": true,
         "name": "HelmetCrop",
         "meta": "Camada OpenXR em C++",
@@ -64,7 +106,29 @@
         "private": "Repositório privado"
       },
       {
+        "id": "groundops",
+        "category": "personal",
+        "wip": true,
+        "name": "GroundOps",
+        "meta": "Add-on do MSFS 2024 em Rust",
+        "year": "2026",
+        "desc": "Serviços de solo para o Microsoft Flight Simulator 2024, como um módulo WASM dentro do simulador: finger, abastecimento, embarque e catering. Fala o mesmo protocolo do GSX, então aviões feitos para ele, como o Fenix A320, comandam tudo pelo próprio EFB.",
+        "stack": "Rust, WebAssembly, MSFS 2024 SDK, HTML, JavaScript",
+        "private": "Repositório privado"
+      },
+      {
+        "id": "windfree",
+        "category": "personal",
+        "name": "WindFree",
+        "meta": "App iOS e macOS em Swift",
+        "year": "2026",
+        "desc": "Controla o ar-condicionado de casa pela API do SmartThings, com widgets, atalhos da Siri e uma Live Activity que mostra a temperatura na Dynamic Island enquanto o ar está ligado.",
+        "stack": "Swift, SwiftUI, WidgetKit, ActivityKit, App Intents, SmartThings API",
+        "private": "Repositório privado"
+      },
+      {
         "id": "notch",
+        "category": "personal",
         "name": "Simple Notch",
         "meta": "App macOS em Swift",
         "year": "2026",
@@ -74,6 +138,7 @@
       },
       {
         "id": "atoll",
+        "category": "personal",
         "name": "Atoll",
         "meta": "Contribuição open source",
         "year": "2026",

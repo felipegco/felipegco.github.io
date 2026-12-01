@@ -1,5 +1,3 @@
-// Catálogo copiado do seeder do e-Move (EMoveBackendApplication.java).
-// O id segue a ordem de inserção do saveAll, como acontece no banco.
 const VEHICLES = [
     ["Tesla", "Model 3", 491],
     ["Chevrolet", "Bolt EV", 416],
@@ -34,7 +32,6 @@ const VEHICLES = [
 
 export default VEHICLES;
 
-// Mesma conta do VeiculoService.atualizarNivelBateria
 export function toVeiculoDTO(vehicle, nivelBateria) {
     return {
         id: vehicle.id,

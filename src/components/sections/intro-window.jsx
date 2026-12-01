@@ -1,6 +1,3 @@
-// A ferramenta de cada fase da introdução, embaixo do card: as linhas se digitam
-// quando o card aparece (globals.css) e a última traz o resultado.
-// Protótipo: os trechos ilustram a época, ainda não vêm de um repositório real.
 const WINDOWS = {
     hardware: {
         file: 'gestao_interna.sql',
@@ -34,7 +31,6 @@ function highlight(line) {
     return parts;
 }
 
-// Ritmo da digitação: começa depois que o card entra e segue linha por linha
 const START = 450;
 const PER_CHAR = 16;
 const PAUSE = 120;

@@ -3,7 +3,6 @@ import Topbar from '@/components/ui/Topbar';
 import IntroWindow from '@/components/sections/intro-window';
 import IntroConsole from '@/components/sections/intro-console';
 
-// A ferramenta de cada fase, embaixo do card: SQL, PowerShell e, por fim, a API
 const WINDOWS = ['hardware', 'servers'];
 
 function withMark(text, mark) {
@@ -18,7 +17,6 @@ function withMark(text, mark) {
     );
 }
 
-// Abertura do site: quem eu sou, contado pelas máquinas que passaram pela minha mão
 export default function IntroScene({ dict, lang }) {
     const { nav, hero, intro } = dict;
     const [line1, line2] = hero.title.split(', ');
@@ -36,7 +34,6 @@ export default function IntroScene({ dict, lang }) {
                 <p className="hero-sentence">{hero.sentence}</p>
                 <div className="hero-actions">
                     <a href="#projects" className="button">{hero.cta}</a>
-                    {/* Ao lado do botão, o convite para conversar leva direto ao contato */}
                     <a href="#contact" className="hero-status">
                         <span>{hero.talk}</span>
                         <span><span className="hero-cta">{hero.talkCta}</span> <span className="hero-arrow" aria-hidden="true">→</span></span>
@@ -55,7 +52,6 @@ export default function IntroScene({ dict, lang }) {
                     {i === last && (
                         <>
                             <IntroConsole dict={intro.console} />
-                            {/* A assinatura fecha a introdução, embaixo do console */}
                             <div className="intro-end">
                                 <p className="intro-sign">
                                     <strong>Felipe Giacomini</strong>

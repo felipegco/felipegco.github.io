@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* ── Tokens ─────────────────────────────────────────────────────────────── */
 :root {
   --ground: #0a0a0a;
   --paper: #141416;
@@ -14,7 +13,6 @@
   --sheet-ink: #111113;
   --sheet-muted: #4b4b52;
 
-  /* the 3D scene reads these, so it shares the page's palette */
   --scene-floor: #0f0f11;
   --scene-body: #34343b;
   --scene-dim: #4a4a53;
@@ -39,8 +37,6 @@
   --t-reveal: 1300ms;
 }
 
-/* ── Base ───────────────────────────────────────────────────────────────── */
-/* dark only: the browser's own scrollbars and form controls follow it too */
 html {
   color-scheme: dark;
   scroll-behavior: smooth;
@@ -49,7 +45,6 @@ html {
 
 html.lenis {
   scroll-behavior: auto;
-  /* the pages move in fixed steps: the browser must not nudge the scroll when content above resizes */
   overflow-anchor: none;
 }
 
@@ -139,7 +134,6 @@ pre {
   margin: 0;
 }
 
-/* ── 3D scenes: the intro and the e-Move request share one stage ────────── */
 .topbar {
   position: relative;
   z-index: 3;
@@ -207,7 +201,6 @@ pre {
   transform: scale(0.95);
 }
 
-/* Finished composition: no script, reduced motion or no WebGL */
 .scene3d-canvas {
   display: none;
 }
@@ -324,7 +317,6 @@ pre {
   transform: translateX(4px);
 }
 
-/* Live: the stage holds for five screens while the request travels */
 @media (prefers-reduced-motion: no-preference) {
   html.js .scene3d:not(.is-rest) {
     height: calc((var(--hold) + 1) * 100svh);
@@ -390,7 +382,6 @@ pre {
     background: none;
   }
 
-  /* the words sit on a flat field of the ground, so the route never runs through them */
   html.js .scene3d:not(.is-rest) .scene3d-beat:not(.scene3d-hero) {
     padding: 32px;
     margin-left: -32px;
@@ -453,7 +444,6 @@ pre {
   }
 }
 
-/* Project and signature details inside the scenes */
 .project-title {
   margin: 0;
   font-size: var(--step-display);
@@ -512,7 +502,6 @@ pre {
   padding: 0 0.15em;
 }
 
-/* ── Work: big names, 3D preview ────────────────────────────────────────── */
 .work {
   padding: var(--gap-section) var(--m);
   display: grid;
@@ -520,7 +509,6 @@ pre {
   column-gap: var(--m);
 }
 
-/* In slides the projects fill one screen, centred, so the stop frames the title and the buttons */
 @media (prefers-reduced-motion: no-preference) and (min-width: 1025px) {
   html.js .work {
     min-height: 100svh;
@@ -531,12 +519,56 @@ pre {
 
 .work > .lead {
   grid-column: 1 / -1;
-  margin-bottom: 48px;
+  margin-bottom: 28px;
+}
+
+.work-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.work-tabs button {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 8px 16px;
+  border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--step-small);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--t-hover) ease, background-color var(--t-ui) ease, border-color var(--t-ui) ease;
+}
+
+.work-tabs button:hover {
+  color: var(--ink);
+}
+
+.work-tabs button[aria-selected="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.work-tabs sup {
+  font-size: 0.7em;
+  line-height: 1;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.work-main {
+  grid-column: 1 / span 7;
+  grid-row: 2;
+  min-width: 0;
 }
 
 .work-list {
-  grid-column: 1 / span 7;
-  grid-row: 2;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -544,8 +576,9 @@ pre {
 
 .work-name {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 24px;
+  gap: 4px 24px;
   width: 100%;
   padding: 10px 0;
   border: 0;
@@ -585,13 +618,11 @@ pre {
   color: var(--ink);
 }
 
-/* Projeto em andamento: uma etiqueta pequena ao lado do subtítulo, com um ponto que pulsa */
 .work-name .wip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   align-self: baseline;
-  margin-left: -12px;
   padding: 3px 9px;
   border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
   border-radius: 999px;
@@ -628,7 +659,6 @@ pre {
   align-self: start;
 }
 
-/* The project's stack in 3D (stack-world.js): fades in once the first frame is drawn */
 .work-stage {
   aspect-ratio: 16 / 11;
 }
@@ -682,13 +712,10 @@ pre {
   display: none;
 }
 
-/* Names that open a project page */
 a.work-name {
   text-decoration: none;
 }
 
-/* ── Curtain: the projects rise over the pinned intro ──────────────────── */
-/* the intro's bar and words fade at the pace of the rising projects, so nothing readable is covered */
 .intro .scene3d-stage > .topbar,
 .intro .scene3d-beats {
   opacity: calc(1 - var(--outro, 0) * 1.6);
@@ -706,7 +733,6 @@ a.work-name {
   }
 }
 
-/* ── Project page ───────────────────────────────────────────────────────── */
 .project-back {
   padding: 120px var(--m);
 }
@@ -723,8 +749,6 @@ a.work-name {
   color: var(--accent);
 }
 
-/* ── View transition: opening a project dives into its stack ─────────────── */
-/* Only that navigation animates: the layout's head script skips every other one */
 @view-transition {
   navigation: auto;
 }
@@ -733,7 +757,6 @@ a.work-name {
   view-transition-name: stack-open;
 }
 
-/* The stack's core layer, filling the stage, bursts towards the viewer while the project fades in */
 ::view-transition-old(stack-open) {
   animation: stack-open 700ms var(--ease-expo) both;
 }
@@ -756,7 +779,6 @@ a.work-name {
   }
 }
 
-/* ── Console: the live e-Move request ───────────────────────────────────── */
 .console {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -870,7 +892,6 @@ a.work-name {
 .code-block .s { color: #fde68a; }
 .code-block .n { color: #86efac; }
 
-/* ── Intro windows: the tool of each phase under its card ───────────────── */
 .scene3d-beat .api-console {
   grid-column: 7 / -1;
 }
@@ -901,7 +922,7 @@ a.work-name {
 
 .api-method,
 .api-url {
-  font-family: var(--font-geist-mono), ui-monospace, monospace; /* taste-skill-ignore: the request line is code */
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 .api-method {
@@ -1012,7 +1033,6 @@ a.work-name {
   50% { opacity: 0; }
 }
 
-/* Live: the window slides in after its card, then the lines type themselves */
 @media (prefers-reduced-motion: no-preference) {
   html.js .scene3d:not(.is-rest) .scene3d-beat > .term,
   html.js .scene3d:not(.is-rest) .scene3d-beat > .api-console {
@@ -1029,7 +1049,6 @@ a.work-name {
     transition: opacity 700ms var(--ease-out) 250ms, transform 1000ms var(--ease-expo) 250ms;
   }
 
-  /* the signature closes the intro a beat after the console */
   html.js .scene3d:not(.is-rest) .scene3d-beat > .intro-end {
     opacity: 0;
     transform: translateY(18px);
@@ -1057,7 +1076,6 @@ a.work-name {
   }
 }
 
-/* Phone: the 3D keeps the top half, so the last card drops the signature and the console tightens */
 @media (prefers-reduced-motion: no-preference) and (max-width: 1024px) {
   html.js .intro:not(.is-rest) .intro-sign {
     display: none;
@@ -1092,7 +1110,6 @@ a.work-name {
   }
 }
 
-/* ── Journey: printed sheet on the neon field ───────────────────────────── */
 .journey {
   padding: clamp(64px, 7vw, 112px) var(--m);
   background: var(--accent);
@@ -1100,9 +1117,8 @@ a.work-name {
 
 .journey-sheet {
   position: relative;
-  /* taste-skill-ignore: mask shape for the scalloped edge, not a visible gradient */
-  --scallop: radial-gradient(circle at 10px 0, #0000 8px, #000 8.5px) top / 20px 51% repeat-x, /* taste-skill-ignore */
-    radial-gradient(circle at 10px 100%, #0000 8px, #000 8.5px) bottom / 20px 51% repeat-x; /* taste-skill-ignore: mask shape for the scalloped edge, not a visible gradient */
+  --scallop: radial-gradient(circle at 10px 0, #0000 8px, #000 8.5px) top / 20px 51% repeat-x,
+    radial-gradient(circle at 10px 100%, #0000 8px, #000 8.5px) bottom / 20px 51% repeat-x;
   width: min(680px, 100%);
   margin: 0 auto;
   padding: 72px clamp(24px, 5vw, 64px) 64px;
@@ -1211,7 +1227,6 @@ a.work-name {
   margin-top: 6px;
 }
 
-/* the receipt's foot: totals, then the barcode that downloads the résumé */
 .journey-total {
   max-width: 480px;
   margin: 56px auto 0;
@@ -1306,7 +1321,6 @@ a.work-name {
   transform: scaleY(0.96);
 }
 
-/* The printer: only while the receipt prints (journey.jsx decides it fits the screen) */
 .journey-printer {
   display: none;
 }
@@ -1366,7 +1380,6 @@ a.work-name {
     overflow: hidden;
   }
 
-  /* a bit tighter while printing, so a block fits a 768px laptop between the top and the slot */
   html.js .journey.is-printing .journey-sheet {
     padding-top: 40px;
     will-change: transform;
@@ -1385,14 +1398,12 @@ a.work-name {
   }
 }
 
-/* ── Contact: one field ─────────────────────────────────────────────────── */
 .contact {
   width: min(560px, calc(100% - 2 * var(--m)));
   margin: 0 auto;
   padding: var(--gap-section) 0;
 }
 
-/* In slides the contact and the footer share the last screen */
 @media (prefers-reduced-motion: no-preference) {
   html.js .contact {
     min-height: calc(100svh - var(--footer-h, 0px));
@@ -1432,7 +1443,7 @@ a.work-name {
 
 .contact input:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--accent); /* taste-skill-ignore: focus ring */
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 .contact .send {
@@ -1466,8 +1477,6 @@ a.work-name {
   margin: 0;
 }
 
-/* ── Footer: name across the neon field ─────────────────────────────────── */
-/* footer.jsx sizes the name to the full width and reports its height as --footer-h */
 .footer {
   background: var(--accent);
   color: var(--on-accent);
@@ -1490,7 +1499,6 @@ a.work-name {
   white-space: nowrap;
 }
 
-/* the name rises into the band when the last slide arrives */
 html.js .footer-name[data-reveal] {
   opacity: 1;
   transform: none;
@@ -1537,7 +1545,6 @@ html.js .footer-name[data-reveal].in span {
   white-space: nowrap;
 }
 
-/* Phone and tablet: the scene takes the top half, the words sit below it on the ground */
 @media (prefers-reduced-motion: no-preference) and (max-width: 1024px) {
   html.js .scene3d:not(.is-rest) {
     height: calc((var(--hold-stacked) + 1) * 100svh);
@@ -1582,7 +1589,6 @@ html.js .footer-name[data-reveal].in span {
   }
 }
 
-/* ── Motion: entrances that never hide content without script ───────────── */
 html.js [data-reveal] {
   opacity: 0;
   transform: translateY(36px);
@@ -1612,7 +1618,6 @@ html.js .hero-title .line + .line {
   }
 }
 
-/* ── Phone ──────────────────────────────────────────────────────────────── */
 @media (max-width: 1024px) {
   .topbar {
     gap: 16px;
@@ -1684,7 +1689,6 @@ html.js .hero-title .line + .line {
 
   .work-name .wip {
     align-self: flex-start;
-    margin-left: 0;
     color: var(--muted);
   }
 
@@ -1731,7 +1735,6 @@ html.js .hero-title .line + .line {
 
 }
 
-/* ── Phone: the projects turn into a sideways carousel, one slide whatever their count ── */
 .work-dots {
   display: none;
 }
@@ -1744,6 +1747,22 @@ html.js .hero-title .line + .line {
   .work > .lead {
     margin-bottom: 24px;
     padding-inline: var(--m);
+  }
+
+  .work-tabs {
+    gap: 6px;
+    margin-bottom: 12px;
+    padding-inline: var(--m);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .work-tabs button {
+    padding: 7px 12px;
+  }
+
+  .work-tabs::-webkit-scrollbar {
+    display: none;
   }
 
   .work-list {
@@ -1761,7 +1780,6 @@ html.js .hero-title .line + .line {
     display: none;
   }
 
-  /* the next card peeks in from the right, so the swipe explains itself */
   .work-list > li {
     flex: 0 0 min(86%, 520px);
     scroll-snap-align: start;
@@ -1832,7 +1850,6 @@ html.js .hero-title .line + .line {
   }
 }
 
-/* In slides the carousel is one screen; vertical swipes on it still turn the page */
 @media (prefers-reduced-motion: no-preference) and (max-width: 1024px) {
   html.js .work {
     min-height: 100svh;
@@ -1847,7 +1864,6 @@ html.js .hero-title .line + .line {
   }
 }
 
-/* Short phones drop the stack line so a card still fits */
 @media (prefers-reduced-motion: no-preference) and (max-width: 1024px) and (max-height: 760px) {
   html.js .work {
     padding-block: 28px 12px;

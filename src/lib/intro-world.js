@@ -1,6 +1,3 @@
-// Cena 3D da introdução, "do hardware à API":
-// 0 peças na bancada · 1 o gabinete montado (Marino) · 2 o gabinete deitado num rack (Brascabos)
-// · 3 o rack aceso e uma requisição saindo para a cena do e-Move.
 import {
     BoxGeometry,
     Color,
@@ -19,11 +16,9 @@ import {
 } from 'three';
 import { box, createStage, cylinder, smooth, span } from '@/lib/scene-engine';
 
-// O gabinete tem o centro na origem; o lado aberto olha para +z
 const TOWER_Y = 2.2;
 const SLOT_Y = 2.15;
 
-// O gabinete já está de pé: [nome, [largura, altura, profundidade], posição]
 const CASE = [
     ['back', [4.2, 4.4, 0.08], [0, 0, -0.96]],
     ['top', [4.2, 0.08, 2], [0, 2.16, 0]],
@@ -32,9 +27,6 @@ const CASE = [
     ['rear', [0.08, 4.4, 2], [-2.06, 0, 0]],
 ];
 
-// As peças de dentro começam deitadas numa bancada na frente do gabinete e entram
-// uma por vez, de trás para frente, para nenhuma passar por dentro de outra já encaixada.
-// [nome, [largura, altura, profundidade], encaixe, lugar na bancada (x, z), como fica deitada, material]
 const PARTS = [
     ['board', [3.0, 3.2, 0.06], [-0.3, 0.3, -0.88], [-1.9, 3.3], [-Math.PI / 2, 0, 0], 'dim'],
     ['cooler', [0.9, 0.9, 0.6], [-0.4, 0.9, -0.55], [0.35, 2.2], [-Math.PI / 2, 0, 0], 'body'],
@@ -45,18 +37,13 @@ const PARTS = [
     ['psu', [1.5, 1.0, 1.7], [-1.2, -1.6, 0], [2.0, 2.4], [0, 0, 0], 'body'],
 ];
 
-// O tapete da bancada, no chão na frente do gabinete; as peças altas ficam atrás, as baixas na frente
 const MAT = { w: 6.6, d: 4.7, h: 0.03, x: -0.4, z: 3.75 };
 
-// A montagem tem relógio próprio: começa quando a abertura sai de cena e leva ASSEMBLY
-// segundos, mesmo que o card do hardware já esteja na tela. Em frações da montagem,
-// cada peça leva STEP_LEN e a seguinte começa STEP_GAP depois.
 const ASSEMBLY = 4;
 const ASSEMBLY_AT = 0.12;
 const STEP_LEN = 0.3;
 const STEP_GAP = (1 - STEP_LEN) / (PARTS.length - 1);
 
-// Ventoinhas: deixam a placa de vídeo, o cooler e a fonte reconhecíveis
 const FANS = [
     ['gpu', 0.32, [-0.6, 0.17, 0], 'y'],
     ['gpu', 0.32, [0.6, 0.17, 0], 'y'],
@@ -78,7 +65,6 @@ function build({ scene, mats, tokens }) {
         meshes[name] = mesh;
     });
 
-    // Contorno azul de cada encaixe: mostra para onde a peça vai e some quando ela chega
     const ghostMat = new LineBasicMaterial({ color: tokens.accent, transparent: true, opacity: 0.6, depthWrite: false });
 
     const parts = PARTS.map(([name, [w, h, d], at, [benchX, benchZ], flat, mat], i) => {
@@ -87,11 +73,9 @@ function build({ scene, mats, tokens }) {
         meshes[name] = mesh;
 
         const lying = new Quaternion().setFromEuler(new Euler(...flat));
-        // A altura da peça deitada, para ela ficar apoiada no tapete
         const tall = new Vector3(w, h, d).applyQuaternion(lying);
         const end = new Vector3(...at);
         const start = new Vector3(benchX, -TOWER_Y + MAT.h + Math.abs(tall.y) / 2, benchZ);
-        // Sobe reto da bancada e entra de frente pelo lado aberto
         const path = new CubicBezierCurve3(
             start,
             start.clone().add(new Vector3(0, 1.8, 0)),
@@ -119,23 +103,19 @@ function build({ scene, mats, tokens }) {
     bench.castShadow = false;
     bench.position.set(MAT.x, MAT.h / 2, MAT.z);
 
-    // A tampa fecha o lado aberto antes de o gabinete virar servidor
     const lid = box(4.2, 4.4, 0.06, mats.body);
     machine.add(lid);
     const lidAt = new Vector3(0, 0, 1.0);
     const lidFrom = new Vector3(0, 0, 4.0);
 
-    // O LED fica na frente; depois de deitado, a frente olha para a câmera
     const machineLed = new Mesh(new BoxGeometry(0.05, 0.14, 0.4), mats.led);
     machineLed.position.set(2.12, 1.4, 0.4);
     machine.add(machineLed);
 
-    // Deitar o gabinete: primeiro o lado aberto vira para cima, depois a frente vira para +z
     const upright = new Quaternion();
     const lying = new Quaternion().setFromEuler(new Euler(0, -Math.PI / 2, 0))
         .multiply(new Quaternion().setFromEuler(new Euler(-Math.PI / 2, 0, 0)));
 
-    // Rack aberto na frente, com cinco servidores e uma vaga de 2U no meio
     const rack = new Group();
     const sideL = box(0.12, 3.9, 2.4, mats.body);
     sideL.position.set(-1.26, 1.95, 0);
@@ -155,7 +135,6 @@ function build({ scene, mats, tokens }) {
         return led;
     });
 
-    // O cabo por onde sai a primeira requisição, rumo à cena do e-Move
     const cable = new QuadraticBezierCurve3(new Vector3(1.1, SLOT_Y, 1.1), new Vector3(5, 0.35, 3), new Vector3(16, 0.35, 1));
     const TUBE = 100;
     const RADIAL = 8;
@@ -172,13 +151,6 @@ function build({ scene, mats, tokens }) {
     const ahead = new Vector3();
 
     function update(s, time) {
-        // Os cards aparecem a ±0,12 de cada parada; tudo se move só no intervalo entre eles,
-        // então cada card mostra a cena parada.
-        // 0 → 1: a exceção. Depois que a abertura some, as peças saem da bancada uma por vez
-        // no relógio da montagem, não no da rolagem; voltando para a abertura, elas voltam
-        // para a bancada. Se a página já chega mais adiante (um link para a trajetória),
-        // o gabinete aparece montado.
-        // Enquanto algum encaixe espera a peça, o contorno pulsa devagar.
         const dt = last === null ? 0 : Math.min(time - last, 0.1);
         last = time;
         const goal = s > ASSEMBLY_AT ? 1 : 0;
@@ -196,10 +168,6 @@ function build({ scene, mats, tokens }) {
         });
         ghostMat.opacity = pulse;
 
-        // 1 → 2: com o card do hardware fora da tela, a tampa aparece e fecha,
-        // o gabinete deita e o rack desliza em volta dele
-        // O trecho ocupa quase o caminho todo: o deslize freia no fim, então a virada
-        // e o rack precisam de espaço para não acontecer de uma vez
         const fLid = smooth(span(s, 1.12, 1.4));
         lid.visible = s > 1.12;
         lid.position.lerpVectors(lidFrom, lidAt, fLid);
@@ -213,7 +181,6 @@ function build({ scene, mats, tokens }) {
         rack.visible = s > 1.48;
         rack.position.z = -9 * (1 - fRack);
 
-        // 2 → 3: os servidores acendem e a requisição sai pelo cabo
         leds.forEach((led, i) => { led.material = s > 2.36 + i * 0.03 ? mats.accent : mats.led; });
         machineLed.material = s > 2.34 ? mats.accent : mats.led;
 
@@ -232,18 +199,15 @@ function build({ scene, mats, tokens }) {
     const key = (s, pos, look) => ({ s, pos: new Vector3(...pos), look: new Vector3(...look), hold: true });
 
     return {
-        // 0–3 as paradas; 3 → 4 a saída, enquanto os projetos sobem por cima
         beats: 4,
         keys: [
             key(0, [-2.0, 4.4, 17.5], [-0.3, 1.9, 0.6]),
             key(1, [3.4, 4.2, 12], [0, 2.1, 0]),
             key(2, [-3.4, 3.6, 10.5], [0, 2.0, 0]),
             key(3, [2.2, 3.8, 12], [3.0, 1.7, 0.5]),
-            // Saída: a câmera entra no servidor aceso
             key(4, [0.7, 2.25, 2.4], [0.5, 2.15, 0]),
         ],
         stackedZoom: 0.95,
-        // A câmera também só anda entre os cards
         holdWindow: [0.06, 0.94],
         shadow: { center: new Vector3(2, 0, 0), size: 12 },
         update,

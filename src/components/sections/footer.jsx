@@ -3,12 +3,6 @@
 import { useEffect, useRef } from 'react';
 import { useToday } from '@/lib/use-today';
 
-// O nome atravessa a faixa azul de ponta a ponta, e embaixo dele uma linha fina
-// com a navegação, o © e o "voltar ao topo". Na página inicial ele fecha o último
-// slide junto com o Contato: a altura dele vira --footer-h para o Contato ocupar o resto da tela.
-// base: vazio na página inicial; nas páginas de projeto, o caminho dela (/pt)
-// top: a seção do topo desta página, para onde o "voltar ao topo" desliza
-// builtAt: a data do build, vinda da página, para o ano do © (use-today.js)
 export default function Footer({ dict, base = '', top = 'about', builtAt }) {
     const year = useToday(builtAt).getUTCFullYear();
     const ref = useRef(null);
@@ -20,7 +14,6 @@ export default function Footer({ dict, base = '', top = 'about', builtAt }) {
         if (!footer || !name) return;
         const root = document.documentElement;
 
-        // O tamanho da fonte que faz o nome caber exatamente na largura disponível
         const fit = () => {
             const line = name.parentElement;
             const css = getComputedStyle(line);

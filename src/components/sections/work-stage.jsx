@@ -3,14 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { stackOf } from '@/lib/work-stacks';
 
-// Quanto dura o mergulho na pilha antes de a página do projeto abrir
 const OPEN_MS = 900;
 
-// A pilha 3D do projeto atual (stack-world.js). No computador ela segue o nome
-// sob o ponteiro; no celular, o cartão do carrossel. Sem WebGL, ela some e o
-// projeto fica só com o texto, que já traz a stack.
-// control: recebe open(i), que mergulha na pilha do projeto i e resolve quando a
-// página dele pode abrir (na hora, se não houver 3D ou com movimento reduzido)
 export default function WorkStage({ projects, active, slide, control }) {
     const stageRef = useRef(null);
     const canvasRef = useRef(null);
@@ -34,7 +28,6 @@ export default function WorkStage({ projects, active, slide, control }) {
         let disposed = false;
         const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // A fonte da página entra nas etiquetas das camadas, então ela precisa ter carregado
         Promise.all([import('@/lib/stack-world'), document.fonts.ready]).then(([{ createWorld }]) => {
             if (disposed) return;
             const world = createWorld(canvas, {
@@ -59,7 +52,6 @@ export default function WorkStage({ projects, active, slide, control }) {
         stage.addEventListener('pointermove', onPointer, { passive: true });
         stage.addEventListener('pointerleave', onLeave);
 
-        // Voltando pelo histórico, a página pode reaparecer do cache como estava: no meio do mergulho
         const onShow = (e) => {
             if (!e.persisted) return;
             stage.removeAttribute('data-opening');

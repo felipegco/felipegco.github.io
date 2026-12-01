@@ -15,7 +15,6 @@ export async function generateMetadata({ params }) {
     };
 }
 
-// Página do e-Move: a viagem de uma requisição em 3D e, depois, o console para testar a API
 export default async function EmovePage({ params }) {
     const { lang } = await params;
     const dict = await getDictionary(lang);

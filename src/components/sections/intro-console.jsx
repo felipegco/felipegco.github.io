@@ -4,10 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 
 const HOST = 'felipe.dev';
 
-// Largura da resposta em caracteres: listas maiores quebram em várias linhas
 const WIDTH = 50;
 
-// Uma chave por linha; listas curtas numa linha só, as longas em linhas cheias
 function format(body) {
     const rows = Object.entries(body).map(([k, v]) => {
         const head = `  "${k}": `;
@@ -49,8 +47,6 @@ function highlight(text) {
     return parts;
 }
 
-// O console da introdução: escolhe um endpoint, executa e a resposta se digita.
-// Na primeira vez que o card aparece ele roda o primeiro endpoint sozinho.
 export default function IntroConsole({ dict }) {
     const { endpoints } = dict;
     const [index, setIndex] = useState(0);
@@ -76,7 +72,6 @@ export default function IntroConsole({ dict }) {
         timer.current = setInterval(() => {
             at = Math.min(at + 5, text.length);
             setShown(text.slice(0, at));
-            // A resposta longa rola dentro do console, como num terminal
             const out = outRef.current;
             if (out) out.scrollTop = out.scrollHeight;
             if (at === text.length) {
@@ -105,7 +100,6 @@ export default function IntroConsole({ dict }) {
             clearTimeout(wait);
             clearInterval(timer.current);
         };
-        // roda uma vez só, na primeira aparição do card
     }, []);
 
     return (

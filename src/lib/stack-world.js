@@ -1,7 +1,3 @@
-// Cena 3D dos projetos: a stack de cada um, empilhada em camadas (o banco embaixo,
-// o que o usuário vê em cima), com uma peça-assinatura do projeto no topo.
-// Trocar de projeto desmonta a pilha atual de cima para baixo e monta a nova de baixo
-// para cima, no mesmo gesto da montagem do gabinete na abertura.
 import {
     BoxGeometry,
     CanvasTexture,
@@ -11,6 +7,7 @@ import {
     DoubleSide,
     Group,
     Mesh,
+    MeshBasicMaterial,
     MeshStandardMaterial,
     PlaneGeometry,
     SphereGeometry,
@@ -21,14 +18,13 @@ import {
 import { box, createStage, cylinder, smooth, span } from '@/lib/scene-engine';
 
 const SLAB = { w: 3.2, h: 0.44, d: 2.2, gap: 0.06 };
-const DROP = 7; // de que altura cada camada cai
-const IN = 1.3; // segundos para montar uma pilha
-const OUT = 0.55; // segundos para desmontar
-const LAND = 0.45; // fração da montagem que cada camada leva para descer
-const TURN = -0.5; // a pilha mostra a frente e um lado
-const LIFT = 1.6; // ao abrir o projeto, quanto sobe o que está acima da camada principal
+const DROP = 7;
+const IN = 1.3;
+const OUT = 0.55;
+const LAND = 0.45;
+const TURN = -0.5;
+const LIFT = 1.6;
 
-// A etiqueta na frente de cada camada: o nome da tecnologia e o número da camada
 function label(tokens, text, index, core) {
     const canvas = document.createElement('canvas');
     canvas.width = 1024;
@@ -51,9 +47,6 @@ function label(tokens, text, index, core) {
     return texture;
 }
 
-// O capacete do HelmetCrop: uma esfera deformada, mais longa que larga, com a
-// queixeira para a frente e a base reta. d é a direção na esfera unitária
-// (x para o lado, y para cima, z para a frente).
 const s01 = (v, a, b) => smooth(span(v, a, b));
 
 function shape(d, radius, out) {
@@ -78,8 +71,6 @@ function helmetGeometry(radius) {
     return geometry;
 }
 
-// Um recorte na frente da casca, com borda lisa: largura angular (yaw), altura
-// central (y) e meia altura, com as pontas arredondadas
 function helmetPatch(radius, yaw, y, half) {
     const geometry = new PlaneGeometry(2, 2, 64, 16);
     const position = geometry.attributes.position;
@@ -97,8 +88,6 @@ function helmetPatch(radius, yaw, y, half) {
     return geometry;
 }
 
-// A pintura: casca na cor do texto, duas faixas por cima e um risco que sobe da
-// queixeira para a nuca, na cor de destaque
 function livery(tokens) {
     const W = 1024;
     const H = 512;
@@ -118,7 +107,6 @@ function livery(tokens) {
         const theta = ((row + 0.5) / H) * Math.PI;
         for (let col = 0; col < W; col++) {
             const phi = ((col + 0.5) / W) * Math.PI * 2;
-            // Mesma convenção da SphereGeometry
             const x = -Math.cos(phi) * Math.sin(theta);
             const y = Math.cos(theta);
             const z = Math.sin(phi) * Math.sin(theta);
@@ -139,9 +127,7 @@ function livery(tokens) {
     return texture;
 }
 
-// Peças-assinatura: cada uma devolve o grupo e, se tiver, o movimento contínuo dela
 const TOPPERS = {
-    // e-Move: o pino do mapa
     pin({ mats }) {
         const group = new Group();
         const tip = new Mesh(new ConeGeometry(0.3, 0.9, 32), mats.accent);
@@ -156,12 +142,10 @@ const TOPPERS = {
         return { group, tick: (t) => { group.position.y = 0.12 + Math.sin(t * 1.6) * 0.08; } };
     },
 
-    // GreenTech: a estufa
     greenhouse({ mats }) {
         const group = new Group();
         const walls = box(1.8, 0.6, 1.2, mats.body);
         walls.position.y = 0.3;
-        // Telhado: um prisma triangular com a ponta para cima e o comprimento em z
         const roofGeometry = new CylinderGeometry(1.04, 1.04, 1.2, 3);
         roofGeometry.rotateX(-Math.PI / 2);
         const roof = new Mesh(roofGeometry, mats.accent);
@@ -174,7 +158,6 @@ const TOPPERS = {
         return { group };
     },
 
-    // Triagem: o balão da conversa, com os três pontinhos de "digitando"
     chat({ mats }) {
         const group = new Group();
         const bubble = box(1.6, 0.95, 0.3, mats.accent);
@@ -195,24 +178,21 @@ const TOPPERS = {
         };
     },
 
-    // HelmetCrop: um capacete fechado de corrida, com a viseira que sobe e desce
     helmet({ mats, own, tokens }) {
         const group = new Group();
         const helmet = new Group();
         helmet.scale.setScalar(0.95);
         helmet.position.y = 0.95 * 0.76 + 0.02;
-        helmet.rotation.y = 1.45; // de perfil para a câmera, com a queixeira e a viseira
+        helmet.rotation.y = 1.45;
         group.add(helmet);
 
         const shell = new Mesh(helmetGeometry(1), new MeshStandardMaterial({ map: livery(tokens), roughness: 0.3, metalness: 0.1 }));
-        // A abertura dos olhos, escura, que aparece com a viseira levantada
         const portMat = new MeshStandardMaterial({ color: '#060606', roughness: 0.8 });
         const port = new Mesh(helmetPatch(1.005, 0.9, 0.1, 0.2), portMat);
         const glassMat = new MeshStandardMaterial({ color: tokens.accent, roughness: 0.12, metalness: 0.6, side: DoubleSide });
         own.push(shell.geometry, shell.material, shell.material.map, port.geometry, portMat, glassMat);
         shell.castShadow = true;
 
-        // A viseira gira no eixo dos dois parafusos laterais
         const PIVOT = 0.1;
         const visor = new Group();
         visor.position.y = PIVOT;
@@ -228,7 +208,6 @@ const TOPPERS = {
             helmet.add(screw);
         }
 
-        // Entradas de ar: duas no queixo e uma no alto, e o aerofólio atrás
         for (const y of [-0.46, -0.56]) {
             const vent = box(0.32, 0.05, 0.08, mats.dim);
             vent.position.set(0, y, 1.13);
@@ -245,12 +224,161 @@ const TOPPERS = {
 
         return {
             group,
-            // Fica baixada, sobe, espera e desce, em ciclo
             tick: (t) => { visor.rotation.x = -0.85 * smooth(span(Math.sin(t * 0.7), -0.35, 0.35)); },
         };
     },
 
-    // Simple Notch: a tampa do MacBook, com a ilha que cresce e encolhe
+    tooth({ mats }) {
+        const group = new Group();
+        const crown = new Mesh(new SphereGeometry(0.55, 32, 16), mats.ink);
+        crown.scale.set(1.1, 0.75, 0.95);
+        crown.position.y = 0.98;
+        crown.castShadow = true;
+        for (const [x, z] of [[-0.2, -0.16], [0.2, -0.16], [-0.2, 0.18], [0.2, 0.18]]) {
+            const cusp = new Mesh(new SphereGeometry(0.27, 16, 8), mats.ink);
+            cusp.scale.y = 0.8;
+            cusp.position.set(x, 1.2, z);
+            group.add(cusp);
+        }
+        for (const side of [-1, 1]) {
+            const root = new Mesh(new CylinderGeometry(0.21, 0.09, 0.7, 16), mats.ink);
+            root.rotation.z = side * 0.14;
+            root.position.set(side * 0.24, 0.45, 0);
+            root.castShadow = true;
+            group.add(root);
+        }
+        group.add(crown);
+        return { group, tick: (t) => { group.rotation.y = Math.sin(t * 0.6) * 0.35; } };
+    },
+
+    guide({ mats }) {
+        const group = new Group();
+        const board = box(1.5, 0.08, 1.9, mats.dim);
+        board.position.y = 0.04;
+        const paper = box(1.3, 0.02, 1.6, mats.ink);
+        paper.position.set(0, 0.09, 0.08);
+        const clip = box(0.6, 0.1, 0.22, mats.body);
+        clip.position.set(0, 0.12, -0.88);
+        group.add(board, paper, clip);
+        for (let row = 0; row < 4; row++) {
+            const line = box(row === 3 ? 0.5 : 0.95, 0.01, 0.06, mats.dim);
+            line.position.set(row === 3 ? -0.3 : -0.08, 0.105, -0.5 + row * 0.24);
+            group.add(line);
+        }
+        const check = new Group();
+        check.position.set(0.3, 0.11, 0.48);
+        const short = box(0.08, 0.02, 0.26, mats.accent);
+        short.position.set(-0.1, 0, -0.02);
+        short.rotation.y = 0.8;
+        const long = box(0.08, 0.02, 0.5, mats.accent);
+        long.position.set(0.1, 0, -0.1);
+        long.rotation.y = -0.6;
+        check.add(short, long);
+        const stamp = new Group();
+        const handle = cylinder(0.08, 0.4, mats.body);
+        handle.position.y = 0.36;
+        const knob = new Mesh(new SphereGeometry(0.14, 16, 8), mats.body);
+        knob.position.y = 0.6;
+        const pad = cylinder(0.3, 0.14, mats.accent);
+        pad.position.y = 0.08;
+        stamp.add(handle, knob, pad);
+        stamp.position.set(0.3, 0, 0.48);
+        group.add(check, stamp);
+        return {
+            group,
+            tick: (t) => {
+                const phase = (t % 3.2) / 3.2;
+                const down = smooth(span(phase, 0.2, 0.32)) * (1 - smooth(span(phase, 0.42, 0.7)));
+                stamp.position.y = 0.12 + (1 - down) * 0.75;
+                check.visible = phase > 0.3 || phase < 0.05;
+            },
+        };
+    },
+
+    bag({ mats }) {
+        const group = new Group();
+        const body = box(1.3, 1.25, 0.6, mats.accent);
+        body.position.y = 0.63;
+        const fold = box(1.32, 0.06, 0.62, mats.ink);
+        fold.position.y = 1.2;
+        group.add(body, fold);
+        for (const z of [-0.18, 0.18]) {
+            const handle = new Mesh(new TorusGeometry(0.3, 0.035, 8, 32, Math.PI), mats.ink);
+            handle.position.set(0, 1.25, z);
+            handle.castShadow = true;
+            group.add(handle);
+        }
+        return { group, tick: (t) => { group.rotation.z = Math.sin(t * 1.2) * 0.035; group.rotation.y = Math.sin(t * 0.5) * 0.25; } };
+    },
+
+    tug({ mats, own }) {
+        const group = new Group();
+        const chassis = box(1.2, 0.3, 2.0, mats.accent);
+        chassis.position.y = 0.33;
+        const cab = box(0.9, 0.45, 0.6, mats.body);
+        cab.position.set(0, 0.7, -0.55);
+        const glass = box(0.8, 0.22, 0.02, mats.dim);
+        glass.position.set(0, 0.78, -0.24);
+        group.add(chassis, cab, glass);
+        for (const x of [-0.62, 0.62]) {
+            for (const z of [-0.6, 0.6]) {
+                const wheel = cylinder(0.2, 0.16, mats.ink);
+                wheel.rotation.z = Math.PI / 2;
+                wheel.position.set(x, 0.2, z);
+                group.add(wheel);
+            }
+        }
+        const bar = box(0.1, 0.08, 0.9, mats.dim);
+        bar.position.set(0, 0.3, 1.4);
+        const hitch = cylinder(0.12, 0.08, mats.dim);
+        hitch.position.set(0, 0.3, 1.85);
+        group.add(bar, hitch);
+        const lampOn = new MeshBasicMaterial({ color: '#f5a524' });
+        const lampOff = new MeshStandardMaterial({ color: '#5a4a2a', roughness: 0.5 });
+        own.push(lampOn, lampOff);
+        const lamp = new Mesh(new SphereGeometry(0.1, 16, 8), lampOn);
+        lamp.position.set(0, 1.0, -0.55);
+        group.add(lamp);
+        group.position.z = -0.15;
+        return { group, tick: (t) => { lamp.material = (t * 2.2) % 1 < 0.45 ? lampOn : lampOff; } };
+    },
+
+    aircon({ mats }) {
+        const group = new Group();
+        const wall = box(2.4, 1.7, 0.1, mats.dim);
+        wall.position.set(0, 0.85, -0.35);
+        const unit = box(1.9, 0.62, 0.55, mats.ink);
+        unit.position.y = 1.05;
+        const panel = box(1.7, 0.02, 0.4, mats.dim);
+        panel.position.set(0, 0.73, 0.02);
+        const led = box(0.12, 0.04, 0.02, mats.accent);
+        led.position.set(0.7, 1.15, 0.28);
+        group.add(wall, unit, panel, led);
+        const louver = new Group();
+        louver.position.set(0, 0.76, 0.24);
+        const blade = box(1.6, 0.03, 0.22, mats.accent);
+        blade.position.z = 0.1;
+        louver.add(blade);
+        group.add(louver);
+        const gusts = [0, 1, 2].map((i) => {
+            const gust = box(1.2 - i * 0.2, 0.03, 0.05, mats.accent);
+            group.add(gust);
+            return gust;
+        });
+        return {
+            group,
+            tick: (t) => {
+                louver.rotation.x = 0.5 + Math.sin(t * 0.9) * 0.25;
+                gusts.forEach((gust, i) => {
+                    const k = (t * 0.45 + i / 3) % 1;
+                    gust.position.set(0, 0.62 - k * 0.5, 0.45 + k * 0.9);
+                    gust.scale.x = 1 - k * 0.5;
+                    gust.visible = k < 0.85;
+                });
+            },
+        };
+    },
+
     notch({ mats, own, tokens }) {
         const group = new Group();
         const screenMat = new MeshStandardMaterial({ color: tokens.paper, roughness: 0.3 });
@@ -276,7 +404,6 @@ const TOPPERS = {
         };
     },
 
-    // Atoll: um atol, o anel baixo de areia em volta da lagoa, com um coqueiro
     atoll({ mats }) {
         const group = new Group();
         const lagoon = cylinder(0.7, 0.1, mats.accent);
@@ -291,7 +418,6 @@ const TOPPERS = {
         const trunk = cylinder(0.045, 0.85, mats.body);
         trunk.position.y = 0.42;
         palm.add(trunk);
-        // As folhas: cinco lâminas em volta do topo, caindo para fora
         for (let i = 0; i < 5; i++) {
             const arm = new Group();
             arm.position.y = 0.84;
@@ -309,16 +435,14 @@ const TOPPERS = {
 
 function build(ctx, projects, still) {
     const { scene, mats, tokens, invalidate } = ctx;
-    const own = []; // materiais e texturas da cena, liberados no dispose
+    const own = [];
 
     const tower = new Group();
     tower.rotation.y = TURN;
     scene.add(tower);
 
-    // Uma pilha por projeto, montadas de antemão; só a do projeto atual aparece
     const stacks = projects.map(({ layers, core, topper }) => {
         const group = new Group();
-        // Sem camada principal marcada, abrir o projeto entra pela de cima
         const heart = core >= 0 ? core : layers.length - 1;
         const items = layers.map((text, i) => {
             const isCore = i === core;
@@ -326,7 +450,6 @@ function build(ctx, projects, still) {
             const front = new MeshStandardMaterial({ map, roughness: isCore ? 0.4 : 0.55, metalness: isCore ? 0 : 0.08 });
             own.push(map, front);
             const side = isCore ? mats.accent : mats.body;
-            // BoxGeometry: +x, -x, +y, -y, +z (a frente, com a etiqueta), -z
             const slab = new Mesh(new BoxGeometry(SLAB.w, SLAB.h, SLAB.d), [side, side, side, side, front, side]);
             slab.castShadow = slab.receiveShadow = true;
             const holder = new Group();
@@ -352,9 +475,6 @@ function build(ctx, projects, still) {
         return { group, items, tick, progress: 0, heartY: SLAB.h / 2 + heart * (SLAB.h + SLAB.gap) };
     });
 
-    // Abrir o projeto (s de 0 a 1, pela rolagem do motor): a pilha para de balançar,
-    // o que está acima da camada principal sobe e a câmera vai até a etiqueta dela,
-    // que enche a tela antes de a página do projeto entrar (globals.css, stack-open)
     const look = new Vector3(0, 1.75, 0);
     const pos = new Vector3(0, 4.2, 8.8);
     const diveLook = new Vector3();
@@ -373,7 +493,6 @@ function build(ctx, projects, still) {
         const dt = last === null ? 0 : Math.min(time - last, 0.1);
         last = time;
 
-        // As outras pilhas saem primeiro; a do projeto atual só começa a montar depois
         const clear = stacks.every((stack, i) => i === current || stack.progress === 0);
         stacks.forEach((stack, i) => {
             if (still) stack.progress = i === current ? 1 : 0;

@@ -9,7 +9,6 @@ import { getDictionary } from "@/lib/get-dictionary";
 export default async function Home({ params }) {
     const { lang } = await params;
     const dict = await getDictionary(lang);
-    // As datas da página (tempo em TI, semestre, ano do ©) partem do build; ver use-today.js
     const builtAt = new Date().toISOString();
 
     return (

@@ -4,19 +4,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadMotion } from '@/lib/motion';
 import { useToday } from '@/lib/use-today';
 
-// Calendário acadêmico da FHO: dois semestres por ano, de mar/2024 a dez/2027.
-// Datas em UTC: build e navegador precisam chegar ao mesmo semestre (use-today.js)
 const SEMESTER_STARTS = [[2024, 2], [2024, 7], [2025, 2], [2025, 7], [2026, 2], [2026, 7], [2027, 2], [2027, 7]]
     .map(([y, m]) => Date.UTC(y, m, 1));
 const TOTAL_SEMS = SEMESTER_STARTS.length;
 
-// O primeiro emprego em TI (Marino, mar/2024): o "tempo em TI" do cupom conta daqui
 const IT_SINCE = { year: 2024, month: 2 };
 
-// Espaço em branco que sai junto com cada bloco, entre a última linha e a fenda
 const MARGIN = 32;
 
-// O código de barras do cupom baixa o currículo (public/resume.pdf)
 const RESUME = '/resume.pdf';
 
 function useCurrentSemester(today) {
@@ -38,7 +33,6 @@ function useTimeInIT(today, { year, month, and }) {
     }, [today, year, month, and]);
 }
 
-// Barras com larguras fixas, geradas a partir do texto: o mesmo desenho em todo carregamento
 function Barcode({ seed }) {
     const bars = [];
     let x = 0;
@@ -65,11 +59,6 @@ function Line({ label, value }) {
     );
 }
 
-// Trajetória: um cupom que sobe de uma impressora no pé da tela conforme a página desce.
-// Cada parada do paginador imprime um bloco: experiência, formação e cursos, o total.
-// O cabeçalho sai primeiro; o bloco novo aparece logo acima da fenda e os anteriores sobem. Se um bloco não couber na tela (celular, janela baixa),
-// sem script ou com movimento reduzido, o cupom fica inteiro e parado, como antes.
-// builtAt: a data do build, vinda da página (use-today.js)
 export default function Journey({ dict, builtAt }) {
     const today = useToday(builtAt);
     const semester = useCurrentSemester(today);
@@ -93,13 +82,10 @@ export default function Journey({ dict, builtAt }) {
         let ends = [];
         let progress = 0;
 
-        // Onde termina cada bloco no papel, com um respiro para a última linha não parar
-        // atrás da impressora; o último bloco leva o papel inteiro
         const measure = () => {
             ends = blocks.map((b, i) => (i === blocks.length - 1 ? sheet.offsetHeight : b.offsetTop + b.offsetHeight + MARGIN));
         };
 
-        // 0 → 1: a seção sobe e imprime o primeiro bloco; 1 → 2 → 3: um bloco por parada
         const apply = () => {
             const s = progress * blocks.length;
             const k = Math.min(Math.floor(s), blocks.length - 1);
@@ -108,7 +94,6 @@ export default function Journey({ dict, builtAt }) {
             sheet.style.transform = `translateY(${feed.clientHeight - printed}px)`;
         };
 
-        // Cada trecho impresso de uma vez precisa caber entre o topo da tela e a fenda
         const fits = () => {
             const room = feed.clientHeight;
             return ends.every((end, i) => end - (i === 0 ? 0 : ends[i - 1]) <= room);
@@ -116,7 +101,6 @@ export default function Journey({ dict, builtAt }) {
 
         let motion = null;
 
-        // Volta para o cupom parado (a janela ficou baixa demais para um bloco)
         const flatten = () => {
             trigger?.kill();
             trigger = null;
@@ -127,7 +111,6 @@ export default function Journey({ dict, builtAt }) {
             motion.ScrollTrigger.refresh();
         };
 
-        // A janela mudou: se um bloco não cabe mais, o cupom para
         const resize = new ResizeObserver(() => {
             if (!trigger) return;
             measure();
@@ -135,14 +118,12 @@ export default function Journey({ dict, builtAt }) {
             else apply();
         });
 
-        // O papel mudou (um "ver detalhes" abriu): só reposiciona, sem desligar a impressão
         const grow = new ResizeObserver(() => {
             if (!trigger) return;
             measure();
             apply();
         });
 
-        // A decisão espera as fontes: com a fonte final o texto ocupa mais espaço
         Promise.all([loadMotion(), document.fonts.ready]).then(([loaded]) => {
             if (disposed) return;
             motion = loaded;
@@ -167,7 +148,6 @@ export default function Journey({ dict, builtAt }) {
             apply();
             resize.observe(feed);
             grow.observe(sheet);
-            // As paradas: a seção no topo e uma tela a mais para cada bloco seguinte
             removeStops = motion.addStops(() => blocks.map((_, k) => trigger.start + (k + 1) * window.innerHeight));
         });
 

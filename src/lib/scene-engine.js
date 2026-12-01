@@ -1,7 +1,3 @@
-// Motor das cenas 3D do portfólio. Cada cena (introdução, requisição do e-Move)
-// monta seus objetos com build() e devolve as posições da câmera e um update(s).
-// O motor cuida do resto: renderizador, luz, chão, cores (lidas do CSS), tamanho,
-// ponteiro e redesenho só quando algo muda.
 import {
     BoxGeometry,
     Color,
@@ -55,8 +51,6 @@ export function readTokens() {
     };
 }
 
-// keys: [{ s, pos, look, hold }] em ordem de s. Entre duas paradas (hold) a câmera
-// só anda dentro de window (fração do trecho); nos trechos livres ela anda o tempo todo.
 function cameraAt(keys, s, pos, look, [from, to] = [0.1, 0.9]) {
     let i = 0;
     while (i < keys.length - 2 && s > keys[i + 1].s) i++;
@@ -68,7 +62,6 @@ function cameraAt(keys, s, pos, look, [from, to] = [0.1, 0.9]) {
     look.lerpVectors(a.look, b.look, e);
 }
 
-// transparent: sem fundo nem chão visível, só a sombra; o canvas fica sobre a cor da página
 export function createStage(canvas, { build, onReady, transparent = false }) {
     let renderer;
     try {
@@ -77,7 +70,6 @@ export function createStage(canvas, { build, onReady, transparent = false }) {
         return null;
     }
 
-    // Até 1024px o canvas ocupa a metade de cima e o texto fica embaixo
     const stacked = window.matchMedia('(max-width: 1024px)');
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.shadowMap.enabled = true;
@@ -112,18 +104,15 @@ export function createStage(canvas, { build, onReady, transparent = false }) {
     floor.receiveShadow = true;
     scene.add(floor);
 
-    // invalidate: o mundo pede um quadro novo quando muda por conta própria (fora da rolagem)
     let dirty = true;
     const world = build({ scene, mats, tokens, stacked, invalidate: () => { dirty = true; } });
 
-    // A sombra cobre a área da cena: centro e meia largura vêm do mundo
     const { center, size } = world.shadow;
     sun.position.set(center.x - 10, 20, center.z + 14);
     sun.target.position.copy(center);
     Object.assign(sun.shadow.camera, { left: -size, right: size, top: size * 0.85, bottom: -size * 0.85, near: 1, far: 70 });
     sun.shadow.camera.updateProjectionMatrix();
 
-    // As cores vêm das variáveis do CSS, então o 3D usa a mesma paleta da página
     if (!transparent) {
         scene.background = new Color(tokens.ground);
         scene.fog = new Fog(tokens.ground, 46, 110);
@@ -151,7 +140,6 @@ export function createStage(canvas, { build, onReady, transparent = false }) {
         camera.lookAt(look);
     }
 
-    // No computador o objeto fica à direita, longe do texto (a menos que o mundo peça centered)
     function resize() {
         const w = canvas.clientWidth;
         const h = canvas.clientHeight;
@@ -185,7 +173,6 @@ export function createStage(canvas, { build, onReady, transparent = false }) {
         if (!dirty && !moving) return;
         dirty = false;
         const s = progress * world.beats;
-        // update devolve true enquanto algo se move sozinho (os encaixes pulsando na abertura)
         moving = !!world.update(s, time / 1000);
         place(s, pointer.x, pointer.y);
         renderer.render(scene, camera);
@@ -199,7 +186,6 @@ export function createStage(canvas, { build, onReady, transparent = false }) {
     resize();
     raf = requestAnimationFrame(tick);
 
-    // api: funções próprias do mundo (a pilha dos projetos troca de projeto por ela)
     return {
         ...world.api,
         setProgress(p) {

@@ -8,13 +8,6 @@ const WORLDS = {
     request: () => import('@/lib/request-world'),
 };
 
-// Uma cena de rolagem: o palco fica preso na tela enquanto a seção passa,
-// o mundo 3D segue o progresso e o texto de cada parada aparece quando a cena para nela.
-// Cada parada é um slide: a página anda de uma em uma (o paginador fica em motion.js).
-// Sem script, sem WebGL ou com movimento reduzido, as paradas viram uma lista comum.
-
-// outro: telas depois da última parada em que o palco continua preso
-// (a introdução usa uma para a seção de projetos subir por cima dela).
 export default function Scene3D({ id, world, labels, label, hold, holdStacked, outro = 0, header, route, routeLabel, className = '', children }) {
     const ref = useRef(null);
     const canvasRef = useRef(null);
@@ -37,7 +30,6 @@ export default function Scene3D({ id, world, labels, label, hold, holdStacked, o
         const beats = [...section.querySelectorAll('.scene3d-beat')];
         const stops = [...section.querySelectorAll('.scene3d-route a')];
 
-        // Paradas com texto (0 … last) e, depois delas, as telas de saída (até total)
         const last = beats.length - 1;
         const total = last + outro;
 
@@ -55,7 +47,6 @@ export default function Scene3D({ id, world, labels, label, hold, holdStacked, o
             });
         };
 
-        // Posição da rolagem de cada parada
         const yAt = (k) => trigger.start + (k / total) * (trigger.end - trigger.start);
 
         const onStopClick = (e) => {
@@ -91,11 +82,9 @@ export default function Scene3D({ id, world, labels, label, hold, holdStacked, o
                     onUpdate: (self) => {
                         instance.setProgress(self.progress);
                         showBeat(self.progress);
-                        // Na saída, o texto do palco some no ritmo da cortina que sobe por cima
                         if (outro) section.style.setProperty('--outro', Math.min(Math.max(self.progress * total - last, 0), outro) / outro);
                     },
                 });
-                // A altura muda quando a cena fica viva: os outros gatilhos precisam medir de novo
                 motion.ScrollTrigger.refresh();
                 motion.followHash();
                 instance.setProgress(trigger.progress);

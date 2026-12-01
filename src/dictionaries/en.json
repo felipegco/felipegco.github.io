@@ -20,13 +20,61 @@
   },
   "work": {
     "title": "Projects",
+    "categories": {
+      "professional": "Professional",
+      "academic": "Academic",
+      "personal": "Personal"
+    },
+    "tabs": "Project categories",
     "code": "Code",
     "demo": "Live site",
     "wip": "In progress",
     "private": "Private repository, client project",
     "projects": [
       {
+        "id": "triagem",
+        "category": "professional",
+        "name": "AI triage",
+        "meta": "Automation for a clinic",
+        "year": "2026",
+        "desc": "Appointment reminders over WhatsApp for a dental clinic. A language model reads each patient's reply and either confirms or cancels in the scheduling system. When a reply is unclear, the conversation goes to a person.",
+        "stack": "n8n, Groq API, Ollama with Llama 3.1, Redis"
+      },
+      {
+        "id": "simi",
+        "category": "professional",
+        "wip": true,
+        "name": "SIMI",
+        "meta": "Online store in Next.js",
+        "year": "2026",
+        "desc": "A fashion store with a catalogue by collection, a bag that stays saved in the browser and orders closed over the store's WhatsApp.",
+        "stack": "Next.js, TypeScript, Tailwind CSS, Vercel",
+        "demo": "https://simi-store.vercel.app"
+      },
+      {
+        "id": "clinicare",
+        "category": "professional",
+        "name": "CliniCare",
+        "meta": "Dental clinic website",
+        "year": "2025",
+        "desc": "Website for a dental clinic in Rio Claro, Brazil: services, team, contact with a map and booking over WhatsApp. The header is liquid glass and refracts the page scrolling under it, iPhone Safari included.",
+        "stack": "React 19, Vite 7, React Router, Swiper, Liquid Glass (WebGL)",
+        "code": "https://github.com/felipegco/clinicare-frontend",
+        "demo": "https://felipegco.github.io/clinicare-frontend/"
+      },
+      {
+        "id": "clinicare-guias",
+        "category": "professional",
+        "wip": true,
+        "name": "CliniCare Guias",
+        "meta": "Internal system, Django and React",
+        "year": "2026",
+        "desc": "The same clinic's internal system for getting treatments authorised by dental insurers. It looks up the patient by ID number across every insurer at once, builds the treatment plan with each procedure's coverage, and sends the claim to Odontoprev for pre-approval straight from the system.",
+        "stack": "Python, Django 5.2, django-ninja, httpx, React 19, Vite, Docker"
+      },
+      {
         "id": "emove",
+        "category": "academic",
         "name": "e-Move",
         "meta": "Spring Boot API",
         "year": "2025",
@@ -37,6 +85,7 @@
       },
       {
         "id": "greentech",
+        "category": "academic",
         "wip": true,
         "name": "GreenTech ERP",
         "meta": "Django API, team project",
@@ -46,15 +95,8 @@
         "code": "https://github.com/felipegco/PI_III_2026TB_GreenTech_Backend"
       },
       {
-        "id": "triagem",
-        "name": "AI triage",
-        "meta": "Automation for a clinic",
-        "year": "2026",
-        "desc": "Appointment reminders over WhatsApp for a dental clinic. A language model reads each patient's reply and either confirms or cancels in the scheduling system. When a reply is unclear, the conversation goes to a person.",
-        "stack": "n8n, Groq API, Ollama with Llama 3.1, Redis"
-      },
-      {
         "id": "helmetcrop",
+        "category": "personal",
         "wip": true,
         "name": "HelmetCrop",
         "meta": "OpenXR layer in C++",
@@ -64,7 +106,29 @@
         "private": "Private repository"
       },
       {
+        "id": "groundops",
+        "category": "personal",
+        "wip": true,
+        "name": "GroundOps",
+        "meta": "MSFS 2024 add-on in Rust",
+        "year": "2026",
+        "desc": "Ground services for Microsoft Flight Simulator 2024, as a WASM module inside the sim: jetway, refuelling, boarding and catering. It speaks the same protocol as GSX, so aircraft built for it, like the Fenix A320, drive everything from their own EFB.",
+        "stack": "Rust, WebAssembly, MSFS 2024 SDK, HTML, JavaScript",
+        "private": "Private repository"
+      },
+      {
+        "id": "windfree",
+        "category": "personal",
+        "name": "WindFree",
+        "meta": "iOS and macOS app in Swift",
+        "year": "2026",
+        "desc": "Controls the home air conditioner through the SmartThings API, with widgets, Siri shortcuts and a Live Activity that shows the temperature in the Dynamic Island while it runs.",
+        "stack": "Swift, SwiftUI, WidgetKit, ActivityKit, App Intents, SmartThings API",
+        "private": "Private repository"
+      },
+      {
         "id": "notch",
+        "category": "personal",
         "name": "Simple Notch",
         "meta": "macOS app in Swift",
         "year": "2026",
@@ -74,6 +138,7 @@
       },
       {
         "id": "atoll",
+        "category": "personal",
         "name": "Atoll",
         "meta": "Open source contribution",
         "year": "2026",

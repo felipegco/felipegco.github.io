@@ -1,6 +1,5 @@
 import LanguagePicker from '@/components/ui/LanguagePicker';
 
-// Barra do topo: na página inicial os links são âncoras; nas páginas de projeto, voltam para ela
 export default function Topbar({ nav, lang, home = false }) {
     const base = home ? '' : `/${lang}`;
     return (

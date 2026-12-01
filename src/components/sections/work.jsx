@@ -3,10 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import WorkStage from '@/components/sections/work-stage';
 
-// Projetos que já têm página própria, com a cena 3D
 const PAGES = { emove: 'e-move' };
 
-// index: a posição do projeto, para o clique em "ver por dentro" mergulhar na pilha dele
 function ProjectDetail({ project, index, dict, lang }) {
     const page = PAGES[project.id];
     return (
@@ -25,12 +23,15 @@ function ProjectDetail({ project, index, dict, lang }) {
 
 export default function Work({ dict, lang }) {
     const projects = dict.projects;
-    const [active, setActive] = useState(0);
+    const categories = Object.keys(dict.categories).filter((id) => projects.some((p) => p.category === id));
+    const [category, setCategory] = useState(categories[0]);
+    const shown = projects.map((project, index) => ({ project, index })).filter(({ project }) => project.category === category);
+    const [active, setActive] = useState(shown[0].index);
     const [slide, setSlide] = useState(0);
     const listRef = useRef(null);
     const stageRef = useRef(null);
+    const switched = useRef(false);
 
-    // No celular a lista vira um carrossel lateral: o cartão mais perto da borda é o atual
     useEffect(() => {
         const list = listRef.current;
         if (!list) return;
@@ -55,6 +56,40 @@ export default function Work({ dict, lang }) {
         };
     }, []);
 
+    useEffect(() => {
+        if (!switched.current) return;
+        const list = listRef.current;
+        if (!list) return;
+        let inner = 0;
+        const outer = requestAnimationFrame(() => {
+            inner = requestAnimationFrame(() => {
+                [...list.children].forEach((item) => item.classList.add('in'));
+            });
+        });
+        return () => {
+            cancelAnimationFrame(outer);
+            cancelAnimationFrame(inner);
+        };
+    }, [category]);
+
+    const pick = (id) => {
+        if (id === category) return;
+        switched.current = true;
+        setCategory(id);
+        setActive(projects.findIndex((p) => p.category === id));
+        setSlide(0);
+        listRef.current?.scrollTo({ left: 0 });
+    };
+
+    const onTabKey = (e) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        const next = categories[(categories.indexOf(category) + step + categories.length) % categories.length];
+        pick(next);
+        e.currentTarget.parentElement.querySelector(`[data-category="${next}"]`)?.focus();
+    };
+
     const goTo = (i) => {
         const list = listRef.current;
         const item = list?.children[i];
@@ -65,8 +100,6 @@ export default function Work({ dict, lang }) {
 
     const current = projects[active];
 
-    // Abrir um projeto com página própria: a pilha mergulha na camada principal e só
-    // então a página abre, com a transição que continua o mergulho (globals.css)
     const onOpen = (e) => {
         const link = e.target.closest('a[data-open]');
         if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -82,61 +115,80 @@ export default function Work({ dict, lang }) {
         <section id="projects" className="work" data-slide aria-labelledby="projects-title" onClick={onOpen}>
             <h2 id="projects-title" className="lead" data-reveal>{dict.title}</h2>
 
-            {/* A pilha 3D do projeto e, no computador, os detalhes dele */}
             <div className="work-aside">
-                <WorkStage projects={projects} active={active} slide={slide} control={stageRef} />
+                <WorkStage projects={projects} active={active} slide={shown[slide]?.index ?? active} control={stageRef} />
                 <div className="work-aside-detail" aria-live="polite">
                     <ProjectDetail project={current} index={active} dict={dict} lang={lang} />
                 </div>
             </div>
 
-            <ul className="work-list" ref={listRef} aria-label={dict.track}>
-                {projects.map((project, i) => (
-                    <li key={project.id} data-reveal style={{ '--i': i }}>
-                        {PAGES[project.id] ? (
-                            // Com página própria, o nome abre o projeto
-                            <a
-                                href={`/${lang}/${PAGES[project.id]}`}
-                                className="work-name"
-                                data-open={i}
-                                aria-current={i === active ? 'true' : undefined}
-                                onPointerEnter={() => setActive(i)}
-                                onFocus={() => setActive(i)}
-                            >
-                                <strong>{project.name}</strong>
-                                <span>{project.meta}, {project.year}</span>
-                                {project.wip && <small className="wip">{dict.wip}</small>}
-                            </a>
-                        ) : (
-                            <button
-                                type="button"
-                                className="work-name"
-                                aria-pressed={i === active}
-                                onClick={() => setActive(i)}
-                                onPointerEnter={() => setActive(i)}
-                                onFocus={() => setActive(i)}
-                            >
-                                <strong>{project.name}</strong>
-                                <span>{project.meta}, {project.year}</span>
-                                {project.wip && <small className="wip">{dict.wip}</small>}
-                            </button>
-                        )}
-                        <div className="work-mobile">
-                            <ProjectDetail project={project} index={i} dict={dict} lang={lang} />
-                        </div>
-                    </li>
-                ))}
-            </ul>
+            <div className="work-main">
+                <div className="work-tabs" role="tablist" aria-label={dict.tabs} data-reveal>
+                    {categories.map((id) => (
+                        <button
+                            key={id}
+                            type="button"
+                            role="tab"
+                            id={`work-tab-${id}`}
+                            data-category={id}
+                            aria-selected={id === category}
+                            aria-controls="work-list"
+                            tabIndex={id === category ? 0 : -1}
+                            onClick={() => pick(id)}
+                            onKeyDown={onTabKey}
+                        >
+                            {dict.categories[id]}
+                            <sup>{projects.filter((p) => p.category === id).length}</sup>
+                        </button>
+                    ))}
+                </div>
 
-            {/* Só no celular: onde o carrossel está e atalhos para cada cartão */}
+                <ul className="work-list" id="work-list" ref={listRef} role="tabpanel" aria-labelledby={`work-tab-${category}`}>
+                    {shown.map(({ project, index }, i) => (
+                        <li key={project.id} data-reveal style={{ '--i': i }}>
+                            {PAGES[project.id] ? (
+                                <a
+                                    href={`/${lang}/${PAGES[project.id]}`}
+                                    className="work-name"
+                                    data-open={index}
+                                    aria-current={index === active ? 'true' : undefined}
+                                    onPointerEnter={() => setActive(index)}
+                                    onFocus={() => setActive(index)}
+                                >
+                                    <strong>{project.name}</strong>
+                                    <span>{project.meta}, {project.year}</span>
+                                    {project.wip && <small className="wip">{dict.wip}</small>}
+                                </a>
+                            ) : (
+                                <button
+                                    type="button"
+                                    className="work-name"
+                                    aria-pressed={index === active}
+                                    onClick={() => setActive(index)}
+                                    onPointerEnter={() => setActive(index)}
+                                    onFocus={() => setActive(index)}
+                                >
+                                    <strong>{project.name}</strong>
+                                    <span>{project.meta}, {project.year}</span>
+                                    {project.wip && <small className="wip">{dict.wip}</small>}
+                                </button>
+                            )}
+                            <div className="work-mobile">
+                                <ProjectDetail project={project} index={index} dict={dict} lang={lang} />
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+
             <div className="work-dots">
-                <span className="work-count" aria-hidden="true">{slide + 1} / {projects.length}</span>
+                <span className="work-count" aria-hidden="true">{slide + 1} / {shown.length}</span>
                 <div>
-                    {projects.map((project, i) => (
+                    {shown.map(({ project }, i) => (
                         <button
                             key={project.id}
                             type="button"
-                            aria-label={dict.slide.replace('{n}', i + 1).replace('{total}', projects.length)}
+                            aria-label={dict.slide.replace('{n}', i + 1).replace('{total}', shown.length)}
                             aria-current={i === slide ? 'true' : undefined}
                             onClick={() => goTo(i)}
                         />
