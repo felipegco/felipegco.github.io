@@ -4,7 +4,6 @@ import { useEffect, useRef } from 'react';
 import { loadMotion } from '@/lib/motion';
 
 const WORLDS = {
-    intro: () => import('@/lib/intro-world'),
     request: () => import('@/lib/request-world'),
 };
 

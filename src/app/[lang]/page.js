@@ -1,4 +1,4 @@
-import IntroScene from "@/components/sections/intro-scene";
+import Hero from "@/components/sections/hero";
 import Work from "@/components/sections/work";
 import Journey from "@/components/sections/journey";
 import Contact from "@/components/sections/contact";
@@ -14,7 +14,7 @@ export default async function Home({ params }) {
     return (
         <>
             <main>
-                <IntroScene dict={dict} lang={lang} />
+                <Hero dict={dict} lang={lang} />
                 <Work dict={dict.work} lang={lang} />
                 <Journey dict={dict.journey} builtAt={builtAt} />
                 <Contact dict={dict.contact} />

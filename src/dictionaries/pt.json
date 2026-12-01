@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Felipe Giacomini, desenvolvedor back-end",
-    "description": "Portfólio de Felipe Giacomini Cocco: APIs REST em Java e Spring Boot, com experiência em infraestrutura Linux."
+    "title": "Felipe Giacomini, desenvolvedor full stack",
+    "description": "Portfólio de Felipe Giacomini Cocco, desenvolvedor: APIs em Java e Spring Boot, sistemas sob medida para clientes e projetos próprios em C++, Rust e Swift."
   },
   "nav": {
     "projects": "Projetos",
@@ -12,11 +12,7 @@
     "about": "Sobre"
   },
   "hero": {
-    "title": "Felipe Giacomini, desenvolvedor",
-    "sentence": "Desenvolvedor back-end especializado em Java e Spring Boot, com experiência em infraestrutura Linux e Docker. Curso Sistemas de Informação na FHO e, no momento, estou me especializando em AWS e em testes com JUnit e Mockito.",
-    "cta": "Ver projetos",
-    "talk": "Vamos desenvolver algo juntos?",
-    "talkCta": "Entre em contato"
+    "title": "Felipe Giacomini, desenvolvedor full stack"
   },
   "work": {
     "title": "Projetos",
@@ -35,9 +31,9 @@
         "id": "triagem",
         "category": "professional",
         "name": "Triagem com IA",
-        "meta": "Automação para clínica",
+        "meta": "Automação de WhatsApp para clínica",
         "year": "2026",
-        "desc": "Lembretes de consulta por WhatsApp para uma clínica odontológica. Um modelo de linguagem lê a resposta do paciente e decide entre confirmar e cancelar no sistema de agenda. Quando a resposta é ambígua, a conversa vai para uma pessoa.",
+        "desc": "Lembra os pacientes da consulta pelo WhatsApp. Um modelo de linguagem lê a resposta e confirma ou cancela na agenda; quando não entende, passa a conversa para a recepção. Roda todo dia, com pelo menos 20 pacientes que antes eram confirmados à mão.",
         "stack": "n8n, Groq API, Ollama com Llama 3.1, Redis"
       },
       {
@@ -45,19 +41,20 @@
         "category": "professional",
         "wip": true,
         "name": "SIMI",
-        "meta": "Loja virtual em Next.js",
+        "meta": "Loja virtual de moda",
         "year": "2026",
-        "desc": "Loja de moda com catálogo por coleções, sacola que fica salva no navegador e pedido fechado pelo WhatsApp da loja.",
+        "desc": "Loja de uma marca que está começando a vender. Fiz o front sozinho: o cliente monta a sacola no site e fecha o pedido pelo WhatsApp da loja.",
         "stack": "Next.js, TypeScript, Tailwind CSS, Vercel",
         "demo": "https://simi-store.vercel.app"
       },
       {
         "id": "clinicare",
         "category": "professional",
+        "wip": true,
         "name": "CliniCare",
         "meta": "Site de clínica odontológica",
         "year": "2025",
-        "desc": "Site de uma clínica odontológica em Rio Claro (SP): serviços, equipe, contato com mapa e agendamento pelo WhatsApp. O cabeçalho é de vidro líquido e refrata a página que passa por baixo dele, inclusive no Safari do iPhone.",
+        "desc": "Site de uma clínica odontológica em Rio Claro (SP), na reta final de testes antes de entrar no ar. O paciente conhece os serviços e a equipe e marca a consulta pelo WhatsApp.",
         "stack": "React 19, Vite 7, React Router, Swiper, Liquid Glass (WebGL)",
         "code": "https://github.com/felipegco/clinicare-frontend",
         "demo": "https://felipegco.github.io/clinicare-frontend/"
@@ -67,18 +64,18 @@
         "category": "professional",
         "wip": true,
         "name": "CliniCare Guias",
-        "meta": "Sistema interno, Django e React",
+        "meta": "Sistema interno de clínica",
         "year": "2026",
-        "desc": "Sistema interno da mesma clínica para pedir ao convênio a autorização dos tratamentos. Busca o paciente pelo CPF em todas as operadoras ao mesmo tempo, monta o plano de tratamento com a cobertura de cada procedimento e envia a guia para pré-aprovação da Odontoprev direto do sistema.",
+        "desc": "A recepção da clínica pedia autorização de tratamento em um sistema diferente para cada convênio. Agora pede tudo num lugar só: busca o paciente pelo CPF, monta o plano de tratamento e envia a guia. Feito sob medida para a rotina deles e usado todo dia.",
         "stack": "Python, Django 5.2, django-ninja, httpx, React 19, Vite, Docker"
       },
       {
         "id": "emove",
         "category": "academic",
         "name": "e-Move",
-        "meta": "API Spring Boot",
+        "meta": "Planejador de viagens de carro elétrico",
         "year": "2025",
-        "desc": "Planejador de rotas para carros elétricos. A API cuida do login com JWT em cookie HttpOnly, de uma garagem com 29 modelos, do cálculo de autonomia e das integrações com LocationIQ e OpenChargeMap.",
+        "desc": "Projeto em equipe na FHO, em que fiz a API e boa parte do front. Calcula a autonomia de 29 modelos, acha onde recarregar no caminho e salva a viagem na conta do usuário, com login por JWT em cookie HttpOnly.",
         "stack": "Java 17, Spring Boot 3, Spring Security, JPA, MariaDB, Next.js",
         "code": "https://github.com/felipegco/e-move-backend",
         "demo": "https://e-move-frontend.vercel.app/"
@@ -88,9 +85,9 @@
         "category": "academic",
         "wip": true,
         "name": "GreenTech ERP",
-        "meta": "API Django, em equipe",
+        "meta": "ERP agrícola",
         "year": "2026",
-        "desc": "ERP agrícola feito em equipe na FHO: estufas, lotes de plantio, colheitas, estoque e registros de clima, com acesso controlado por cargo. O ambiente inteiro sobe com um Docker Compose.",
+        "desc": "O mesmo time do e-Move, no projeto do semestre seguinte; de novo, fiz a API e boa parte do front. Controla estufas, plantios, colheitas e estoque, com acesso por cargo, e o ambiente sobe inteiro com um Docker Compose.",
         "stack": "Python, Django REST Framework, PostgreSQL 16, JWT, Docker Compose",
         "code": "https://github.com/felipegco/PI_III_2026TB_GreenTech_Backend"
       },
@@ -99,9 +96,9 @@
         "category": "personal",
         "wip": true,
         "name": "HelmetCrop",
-        "meta": "Camada OpenXR em C++",
+        "meta": "Capacete para iRacing em VR",
         "year": "2026",
-        "desc": "Coloca quem pilota no iRacing em VR dentro de um capacete. O jogo deixa de renderizar o que o capacete cobre, o que economiza GPU. A viseira desce por um botão do volante, com lentes feitas num shader, e o capacete balança com a telemetria nas frenagens, nas curvas e nas zebras.",
+        "desc": "Coloca quem pilota no iRacing, em VR, dentro de um capacete. O jogo deixa de desenhar o que o capacete cobre e renderiza cerca de 40% menos pixels. A viseira desce por um botão do volante, e o capacete reage à telemetria do carro.",
         "stack": "C++20, OpenXR, Direct3D 11, HLSL, iRacing SDK, Dear ImGui, CMake",
         "private": "Repositório privado"
       },
@@ -110,19 +107,20 @@
         "category": "personal",
         "wip": true,
         "name": "GroundOps",
-        "meta": "Add-on do MSFS 2024 em Rust",
+        "meta": "Add-on para Microsoft Flight Simulator",
         "year": "2026",
-        "desc": "Serviços de solo para o Microsoft Flight Simulator 2024, como um módulo WASM dentro do simulador: finger, abastecimento, embarque e catering. Fala o mesmo protocolo do GSX, então aviões feitos para ele, como o Fenix A320, comandam tudo pelo próprio EFB.",
+        "desc": "Serviços de solo para o MSFS 2024, rodando dentro do simulador, sem programa externo. Fala o mesmo protocolo do GSX, então aviões feitos para ele, como o Fenix A320, pedem finger, combustível e embarque pelo próprio EFB.",
         "stack": "Rust, WebAssembly, MSFS 2024 SDK, HTML, JavaScript",
         "private": "Repositório privado"
       },
       {
         "id": "windfree",
         "category": "personal",
+        "wip": true,
         "name": "WindFree",
-        "meta": "App iOS e macOS em Swift",
+        "meta": "App de ar-condicionado para iPhone e Mac",
         "year": "2026",
-        "desc": "Controla o ar-condicionado de casa pela API do SmartThings, com widgets, atalhos da Siri e uma Live Activity que mostra a temperatura na Dynamic Island enquanto o ar está ligado.",
+        "desc": "Controla o ar-condicionado de casa pelo SmartThings, direto de widgets e da Siri. Com o ar ligado, a temperatura aparece na Dynamic Island.",
         "stack": "Swift, SwiftUI, WidgetKit, ActivityKit, App Intents, SmartThings API",
         "private": "Repositório privado"
       },
@@ -130,9 +128,9 @@
         "id": "notch",
         "category": "personal",
         "name": "Simple Notch",
-        "meta": "App macOS em Swift",
+        "meta": "App para o notch do Mac",
         "year": "2026",
-        "desc": "Um app mínimo que faz o notch do MacBook se comportar como a Dynamic Island do iPhone: compacto, discreto e sem recursos sobrando.",
+        "desc": "Depois de contribuir com o Atoll, vi que dava para fazer uma versão bem mais simples. O Simple Notch faz só o essencial: o notch do MacBook se comporta como a Dynamic Island do iPhone.",
         "stack": "Swift, SwiftUI, macOS",
         "code": "https://github.com/felipegco/simple-notch"
       },
@@ -142,7 +140,7 @@
         "name": "Atoll",
         "meta": "Contribuição open source",
         "year": "2026",
-        "desc": "Contribuo com o Atoll, que transforma o notch do MacBook numa superfície de mídia, informações do sistema e atalhos, com animações nativas em SwiftUI.",
+        "desc": "App que transforma o notch do MacBook em painel de mídia e atalhos. Contribuí com um recurso novo.",
         "stack": "Swift, SwiftUI",
         "code": "https://github.com/Ebullioscopic/Atoll"
       }
@@ -153,7 +151,7 @@
   },
   "console": {
     "title": "Teste a API do e-Move",
-    "lead": "Escolha um carro do catálogo real do e-Move e o nível da bateria. A conta é a mesma do VeiculoService no back-end: autonomia total vezes o nível da bateria, dividido por 100.",
+    "lead": "Escolha um carro do catálogo real do e-Move e o nível da bateria. É a mesma conta da API: autonomia total vezes o nível da bateria, dividido por 100.",
     "vehicle": "Carro",
     "battery": "Bateria",
     "result": "de autonomia estimada",
@@ -169,31 +167,31 @@
         "name": "Experiência",
         "items": [
           {
-            "name": "Desenvolvedor",
+            "name": "Desenvolvedor freelancer",
             "when": "jan/2026 – hoje",
-            "desc": "Sistemas sob demanda com Spring Boot e Next.js, do levantamento de requisitos à entrega.",
-            "tools": "SPRING BOOT · NEXT.JS"
+            "desc": "Sistemas sob medida para uma clínica odontológica e uma loja de moda. O sistema de guias e a triagem por WhatsApp rodam todo dia.",
+            "tools": "DJANGO · REACT · NEXT.JS · N8N"
           },
           {
             "name": "TI, Brascabos",
             "when": "out/2024 – jan/2026",
-            "desc": "Infraestrutura Windows e Linux, suporte a usuários e automações internas.",
-            "tools": "BASH · POWERSHELL · LINUX · WINDOWS SERVER · ACTIVE DIRECTORY",
+            "desc": "Infraestrutura da fábrica e automações para a linha de produção.",
+            "tools": "BASH · POWERSHELL · LINUX · WINDOWS SERVER · ACTIVE DIRECTORY · REDES",
             "details": [
-              "Desenvolvi scripts de automação (Bash e PowerShell) para rotinas administrativas, backups e integração entre sistemas, reduzindo tarefas manuais repetitivas da equipe.",
-              "Administrei servidores e estações Linux e Windows: implantação, padronização e manutenção do parque.",
-              "Gerenciei contas, permissões e políticas de segurança no Active Directory.",
-              "Investiguei e resolvi incidentes em sistemas de produção a partir de análise de logs e monitoramento de rede, identificando a causa raiz."
+              "Scripts em Bash e PowerShell para as rotinas de TI. Criar a conta de um funcionário passou de 15 minutos à mão para 4 segundos.",
+              "Dashboards para acompanhar a linha de produção.",
+              "Instalação e configuração dos switches e da rede da fábrica.",
+              "Servidores Linux e Windows Server, contas e permissões no Active Directory."
             ]
           },
           {
             "name": "Suporte técnico, Marino",
             "when": "mar/2024 – out/2024",
-            "desc": "Manutenção de hardware e um sistema de gestão interno em PHP com PostgreSQL.",
+            "desc": "Manutenção de computadores e o sistema de ordens de serviço da empresa.",
             "tools": "PHP · POSTGRESQL · HARDWARE",
             "details": [
-              "Dei manutenção e refatorei sistema interno integrado a banco PostgreSQL, corrigindo falhas e implementando melhorias solicitadas pelos usuários.",
-              "Diagnóstico de hardware, instalação e configuração de sistemas operacionais e softwares corporativos."
+              "Correções e novas funções no sistema de ordens de serviço, em PHP com PostgreSQL.",
+              "Montagem e manutenção de computadores, instalação de sistemas e programas."
             ]
           }
         ]
@@ -204,7 +202,7 @@
           {
             "name": "Sistemas de Informação, FHO",
             "when": "2024 – dez/2027",
-            "desc": "{n}º de {total} semestres. Engenharia de software, bancos de dados e redes."
+            "desc": "{n}º de {total} semestres. O e-Move e o GreenTech nasceram nos projetos interdisciplinares do curso."
           }
         ]
       },
@@ -254,7 +252,7 @@
   },
   "contact": {
     "title": "Contato",
-    "line1": "Tem um projeto em mente?",
+    "line1": "Tem uma vaga ou um projeto?",
     "line2": "Me conte por aqui.",
     "placeholder": "Escreva sua mensagem",
     "submit": "Enviar mensagem",
@@ -295,19 +293,19 @@
         "id": "range",
         "name": "Autonomia",
         "title": "Quanto o carro anda",
-        "text": "Tudo começa na garagem. O VeiculoService recusa níveis de bateria fora de 0 a 100 e calcula a autonomia: um Tesla Model 3 faz 491 km com a bateria cheia; com 80%, sobram 392,8 km."
+        "text": "O usuário escolhe o carro e informa a bateria. Um Tesla Model 3 faz 491 km com a carga cheia; com 80%, a API calcula 392,8 km."
       },
       {
         "id": "geocoding",
         "name": "Endereços",
         "title": "Endereço vira coordenada",
-        "text": "Origem e destino entram como texto. O GeocodingService pergunta à LocationIQ onde eles ficam e devolve latitude e longitude para os pinos no mapa."
+        "text": "Origem e destino chegam como endereço. A API pergunta à LocationIQ onde eles ficam e devolve as coordenadas dos pinos no mapa."
       },
       {
         "id": "route",
         "name": "Rota",
         "title": "Até onde dá para ir",
-        "text": "A rota vem da LocationIQ pelo /api/directions. O e-Move guarda 20% da bateria como reserva: com 80%, o alcance seguro é de 294,6 km. Esta viagem tem 512 km, então o carro precisa parar antes do ponto marcado."
+        "text": "A rota também vem da LocationIQ. O e-Move guarda 20% da bateria como reserva: com 80%, dá para rodar 294,6 km com segurança. Esta viagem tem 512 km, então o carro precisa parar antes do ponto marcado."
       },
       {
         "id": "stations",
@@ -319,106 +317,127 @@
         "id": "trip",
         "name": "Viagem",
         "title": "Viagem salva",
-        "text": "Com uma recarga, são 512 km e 61,4 kg de CO₂ poupados. O POST /api/viagens lê o usuário do token JWT e grava a viagem no MariaDB numa transação. Mais abaixo, você testa a conta da autonomia com outro carro.",
+        "text": "Com uma recarga no caminho, a viagem fecha 512 km e 61,4 kg de CO₂ poupados, e fica salva na conta do usuário. Mais abaixo, você testa a conta da autonomia com outro carro.",
         "link": "Testar a API"
       }
     ]
   },
-  "intro": {
-    "label": "Introdução: do hardware à API",
-    "hint": "Role para ver como cheguei até aqui.",
-    "role": "Desenvolvedor back-end",
-    "next": "Ver projetos",
-    "stops": [
+  "api": {
+    "label": "Pergunte à minha API",
+    "title": "Pergunte à minha API",
+    "hint": "Escolha um assunto.",
+    "topicsLabel": "Assuntos",
+    "response": "Resposta",
+    "file": "PortfolioController.java",
+    "controller": "PortfolioController",
+    "fields": [
+      "private final PerfilService perfil;",
+      "private final ProjetoRepository projetos;"
+    ],
+    "topics": [
       {
-        "title": "Comecei pelo hardware",
-        "text": "Inicialmente eu montava e consertava máquinas. Foi lá que escrevi meu primeiro sistema de verdade: uma gestão interna em PHP com PostgreSQL.",
-        "out": "→ 3 linhas"
+        "id": "sobre",
+        "name": "Sobre mim",
+        "about": "Quem sou e se estou disponível",
+        "path": "/api/sobre",
+        "type": "Perfil",
+        "call": "perfil.sobre()",
+        "body": {
+          "nome": "Felipe Giacomini Cocco",
+          "cargo": "Desenvolvedor full stack",
+          "foco": [
+            "Java",
+            "Spring Boot",
+            "Next.js"
+          ],
+          "formacao": "Sistemas de Informação, FHO (dez/2027)",
+          "local": "Brasil",
+          "disponivel": true,
+          "aberto_a": [
+            "vagas",
+            "freelas"
+          ]
+        }
       },
       {
-        "title": "Depois vieram os servidores",
-        "text": "Passei mais de um ano entre Linux, Windows Server e Active Directory, lendo logs de incidentes e tirando tarefas repetidas das mãos da equipe com scripts.",
-        "out": "✓ conta criada em 4s (antes: 15 min à mão)"
+        "id": "projetos",
+        "name": "Projetos",
+        "about": "Os projetos desta página, por categoria",
+        "path": "/api/projetos",
+        "type": "Map<Categoria, List<String>>",
+        "call": "projetos.porCategoria()"
       },
       {
-        "title": "Hoje, APIs que rodam bem",
-        "text": "",
-        "mark": "como ela vai rodar no servidor"
+        "id": "experiencia",
+        "name": "Experiência",
+        "about": "Onde já trabalhei",
+        "path": "/api/experiencia",
+        "type": "List<Experiencia>",
+        "call": "perfil.experiencias()"
+      },
+      {
+        "id": "stack",
+        "name": "Tecnologias",
+        "about": "Com o que eu trabalho",
+        "path": "/api/stack",
+        "type": "Stack",
+        "call": "perfil.stack()",
+        "body": {
+          "back_end": [
+            "Java 17",
+            "Spring Boot (Web, Data JPA, Security, Validation)",
+            "APIs REST",
+            "JWT",
+            "Maven",
+            "Lombok",
+            "Python (Django REST Framework)"
+          ],
+          "banco_de_dados": [
+            "SQL",
+            "PostgreSQL",
+            "MariaDB/MySQL"
+          ],
+          "infra_devops": [
+            "Linux",
+            "Docker",
+            "Docker Compose",
+            "Git/GitHub",
+            "Bash",
+            "PowerShell",
+            "Windows Server",
+            "Active Directory"
+          ],
+          "front_end": [
+            "JavaScript",
+            "React",
+            "Next.js",
+            "Tailwind CSS"
+          ],
+          "outras": [
+            "Swift",
+            "C++",
+            "Rust"
+          ]
+        }
+      },
+      {
+        "id": "contato",
+        "name": "Contato",
+        "about": "Como falar comigo",
+        "path": "/api/contato",
+        "type": "Contato",
+        "call": "perfil.contato()",
+        "body": {
+          "email": "fgiacominicocco@gmail.com",
+          "linkedin": "linkedin.com/in/felipegcocco",
+          "github": "github.com/felipegco"
+        }
       }
     ],
-    "console": {
-      "label": "Console da API: escolha um endpoint e execute",
-      "endpoint": "Endpoint",
-      "run": "Executar",
-      "running": "Executando…",
-      "hint": "$ Escolha um endpoint e clique em Executar…",
-      "endpoints": [
-        {
-          "path": "/api/sobre",
-          "body": {
-            "nome": "Felipe Giacomini Cocco",
-            "cargo": "Desenvolvedor back-end",
-            "local": "Brasil",
-            "disponivel": true
-          }
-        },
-        {
-          "path": "/api/stack",
-          "body": {
-            "back_end": [
-              "Java 17",
-              "Spring Boot (Web, Data JPA, Security, Validation)",
-              "APIs REST",
-              "JWT",
-              "Maven",
-              "Lombok",
-              "Python (Django REST Framework)"
-            ],
-            "banco_de_dados": [
-              "SQL",
-              "PostgreSQL",
-              "MariaDB/MySQL"
-            ],
-            "infra_devops": [
-              "Linux",
-              "Docker",
-              "Docker Compose",
-              "Git/GitHub",
-              "Bash",
-              "PowerShell",
-              "Windows Server",
-              "Active Directory"
-            ],
-            "front_end": [
-              "JavaScript",
-              "React",
-              "Next.js",
-              "Tailwind CSS"
-            ]
-          }
-        },
-        {
-          "path": "/api/formacao",
-          "body": {
-            "curso": "Sistemas de Informação",
-            "instituicao": "FHO",
-            "conclusao": "2027-12",
-            "estudando": [
-              "AWS Cloud Practitioner",
-              "JUnit e Mockito"
-            ]
-          }
-        },
-        {
-          "path": "/api/contato",
-          "body": {
-            "email": "fgiacominicocco@gmail.com",
-            "linkedin": "linkedin.com/in/felipegcocco",
-            "github": "github.com/felipegco"
-          }
-        }
-      ]
-    }
+    "edit": "Clique para editar",
+    "editing": "Editando · Esc para sair",
+    "restore": "Restaurar",
+    "compileError": "Erro de compilação"
   },
   "project": {
     "back": "Voltar para todos os projetos",
