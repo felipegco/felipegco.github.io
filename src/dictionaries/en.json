@@ -455,7 +455,13 @@
     "vim": {
       "hint": "The response comes from the controller. Edit the code instead.",
       "exit": "Nobody exits Vim. You can close the tab, though."
-    }
+    },
+    "night": {
+      "label": "warning: [late-night]",
+      "text": "It's {time}. Code written now is tomorrow's bug. Go to sleep.",
+      "close": "Close warning"
+    },
+    "desktop": "On a computer, this API has editable code. And a few secrets."
   },
   "project": {
     "back": "Back to all projects",
@@ -463,13 +469,13 @@
   },
   "eggs": {
     "greeting": "Found the console? Then you're one of us.",
-    "hints": [
-      "Every serious API has a GET /coffee. Create one in PortfolioController (click the code to edit).",
-      "Recruiters who make it this far try GET /hire.",
-      "The API response is read-only. Or is it?",
-      "Follow the white rabbit: type the name of the simulation you live in.",
-      "There is more hidden in there for those who speak Java."
-    ],
+    "hints": {
+      "teapot": "Every serious API has a GET /coffee. Create one in PortfolioController (click the code to edit).",
+      "hire": "Recruiters who make it this far try GET /hire.",
+      "vim": "The API response is read-only. Or is it?",
+      "matrix": "Follow the white rabbit: type the name of the simulation you live in.",
+      "java": "There is more hidden in there for those who speak Java."
+    },
     "found": "Easter egg found",
     "label": "Easter eggs",
     "open": "See easter eggs found",
@@ -482,7 +488,8 @@
       "vim": "Nobody exits Vim",
       "exit": "System.exit(0)",
       "deprecated": "@Deprecated",
-      "matrix": "You're in a simulation"
+      "matrix": "You're in a simulation",
+      "night": "Go to sleep"
     },
     "matrix": {
       "lines": [
@@ -496,6 +503,13 @@
       "red": "Red pill",
       "redHint": "see how deep the rabbit hole goes",
       "exit": "Esc to leave the Matrix"
-    }
+    },
+    "night": {
+      "now": "It's past 2 AM. The API has a message for you.",
+      "earlier": "The API had a message, but you are late. Try earlier.",
+      "later": "The API has a message, but it is still early. Try later."
+    },
+    "progress": "Progress: {n}/{total} easter eggs",
+    "complete": "You beat the site: 7/7 easter eggs. Thanks for digging this far."
   }
 }

@@ -455,7 +455,13 @@
     "vim": {
       "hint": "A resposta vem do controller. Edite o código ao lado.",
       "exit": "Ninguém sai do Vim. Mas você pode fechar a aba."
-    }
+    },
+    "night": {
+      "label": "warning: [madrugada]",
+      "text": "São {time}. Código escrito agora é bug amanhã. Vai dormir.",
+      "close": "Fechar aviso"
+    },
+    "desktop": "No computador, essa API tem código editável. E alguns segredos."
   },
   "project": {
     "back": "Voltar para todos os projetos",
@@ -463,13 +469,13 @@
   },
   "eggs": {
     "greeting": "Achou o console? Então você é dos meus.",
-    "hints": [
-      "Toda API séria tem um GET /coffee. Crie um no PortfolioController (clique no código para editar).",
-      "Recrutador que chega até aqui tenta GET /hire.",
-      "A resposta da API é só leitura. Ou será que não?",
-      "Siga o coelho branco: digite o nome da simulação em que você vive.",
-      "Ainda tem mais coisa escondida para quem fala Java."
-    ],
+    "hints": {
+      "teapot": "Toda API séria tem um GET /coffee. Crie um no PortfolioController (clique no código para editar).",
+      "hire": "Recrutador que chega até aqui tenta GET /hire.",
+      "vim": "A resposta da API é só leitura. Ou será que não?",
+      "matrix": "Siga o coelho branco: digite o nome da simulação em que você vive.",
+      "java": "Ainda tem mais coisa escondida para quem fala Java."
+    },
     "found": "Easter egg encontrado",
     "label": "Easter eggs",
     "open": "Ver easter eggs encontrados",
@@ -482,7 +488,8 @@
       "vim": "Ninguém sai do Vim",
       "exit": "System.exit(0)",
       "deprecated": "@Deprecated",
-      "matrix": "Você está em uma simulação"
+      "matrix": "Você está em uma simulação",
+      "night": "Vai dormir"
     },
     "matrix": {
       "lines": [
@@ -496,6 +503,13 @@
       "red": "Pílula vermelha",
       "redHint": "ver até onde vai a toca do coelho",
       "exit": "Esc para sair da Matrix"
-    }
+    },
+    "night": {
+      "now": "Já passou das 2h. A API tem um recado para você.",
+      "earlier": "A API tinha um recado, mas você chegou tarde. Tente mais cedo.",
+      "later": "A API tem um recado, mas ainda é cedo. Tente mais tarde."
+    },
+    "progress": "Progresso: {n}/{total} easter eggs",
+    "complete": "Você zerou o site: 7/7 easter eggs. Obrigado por fuçar até aqui."
   }
 }

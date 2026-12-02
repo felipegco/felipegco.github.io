@@ -579,6 +579,10 @@ pre {
   color: #86efac;
 }
 
+.ide-desktop {
+  display: none;
+}
+
 .ide-response {
   top: 300px;
   left: 50%;
@@ -631,6 +635,79 @@ pre {
 
 .ide-vim.is-command {
   color: var(--code-ink);
+}
+
+.ide-response.is-warned {
+  border-color: rgb(253 230 138 / 0.6);
+  box-shadow: 0 40px 80px -20px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(253 230 138 / 0.25), 0 0 40px rgb(253 230 138 / 0.12);
+}
+
+.ide-warn {
+  position: absolute;
+  top: 41px;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-left: 3px solid #fde68a;
+  background: #1c1806;
+  color: #fde68a;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  box-shadow: 0 16px 32px -12px rgb(0 0 0 / 0.8);
+  animation: ide-warn-in 700ms var(--ease-expo) both, ide-warn-flash 1.6s ease 700ms 2;
+}
+
+.ide-warn p {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.ide-warn strong {
+  font-size: 0.8125rem;
+}
+
+.ide-warn span {
+  color: #fef3c7;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.ide-warn button {
+  margin-left: auto;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.ide-warn button:hover {
+  opacity: 1;
+}
+
+@keyframes ide-warn-in {
+  from {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+}
+
+@keyframes ide-warn-flash {
+  50% { background: #3a300a; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ide-warn {
+    animation: none;
+  }
 }
 
 .ide.is-off .ide-panel {
@@ -1053,6 +1130,18 @@ html.is-matrix body > :not(.matrix):not(.eggs) {
 
   .ide-response {
     position: relative;
+    top: auto;
+    left: auto;
+  }
+
+  .ide-desktop {
+    display: block;
+    margin: 14px 0 0;
+    padding-top: 12px;
+    border-top: 1px dashed color-mix(in srgb, var(--muted) 35%, transparent);
+    color: var(--muted);
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 0.75rem;
   }
 }
 

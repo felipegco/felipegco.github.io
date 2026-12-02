@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { EGG_IDS } from '@/lib/eggs';
+import { EGG_IDS, desktop, nightPhase } from '@/lib/eggs';
 
 const KEY = 'felipegco:eggs';
 const TOAST_MS = 5200;
@@ -14,6 +14,8 @@ const BANNER = [
     '|_|  \\___|_|_| .__/ \\___|',
     '             |_|',
 ].join('\n');
+
+const HINT_ORDER = ['teapot', 'hire', 'vim', 'matrix', 'night', 'java'];
 
 let greeted = false;
 
@@ -42,15 +44,25 @@ export default function EasterEggs({ eggs }) {
     const total = EGG_IDS.length;
 
     useEffect(() => {
-        if (greeted) return;
+        if (greeted || !desktop()) return;
         greeted = true;
         console.log(`%c${BANNER}`, 'color:#3b82f6;font-family:monospace;font-weight:bold');
         console.log(`%c${eggs.greeting}`, 'font-size:14px;font-weight:bold');
-        console.log(eggs.hints.map((hint) => `  · ${hint}`).join('\n'));
+        const seen = load();
+        if (seen.length === EGG_IDS.length) {
+            console.log(`%c${eggs.complete}`, 'color:#86efac;font-size:13px;font-weight:bold');
+            return;
+        }
+        const hints = { ...eggs.hints, night: eggs.night[nightPhase(new Date().getHours())] };
+        const open = HINT_ORDER
+            .filter((id) => (id === 'java' ? !(seen.includes('exit') && seen.includes('deprecated')) : !seen.includes(id)))
+            .map((id) => `  · ${hints[id]}`);
+        console.log(`%c${eggs.progress.replace('{n}', seen.length).replace('{total}', EGG_IDS.length)}`, 'color:#3b82f6');
+        console.log(open.join('\n'));
     }, [eggs]);
 
     useEffect(() => {
-        const saved = load();
+        const saved = desktop() ? load() : [];
         listRef.current = saved;
         setList(saved);
 

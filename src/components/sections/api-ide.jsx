@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadMotion } from '@/lib/motion';
 import { analyze, compileLog, httpError } from '@/lib/java-sim';
-import { found } from '@/lib/eggs';
+import { desktop, found, nightPhase } from '@/lib/eggs';
 
 const WIDTH = 40;
 const VISIBLE = 11;
@@ -123,6 +123,7 @@ export default function ApiIde({ api, work, journey }) {
     const [extras, setExtras] = useState([]);
     const [vim, setVim] = useState(null);
     const [off, setOff] = useState(false);
+    const [night, setNight] = useState(null);
     const rootRef = useRef(null);
     const rigRef = useRef(null);
     const pulseRef = useRef(null);
@@ -134,7 +135,7 @@ export default function ApiIde({ api, work, journey }) {
     const editingRef = useRef(false);
     const extrasRef = useRef([]);
     const vimTries = useRef(0);
-    const timers = useRef({ type: 0, wait: 0, hit: 0, edit: 0, vim: 0, exit: 0 });
+    const timers = useRef({ type: 0, wait: 0, hit: 0, edit: 0, vim: 0, exit: 0, night: 0 });
 
     const analysis = useMemo(() => analyze(code, known, EGG_PATHS), [code, known]);
     const lines = code.split('\n');
@@ -334,6 +335,14 @@ export default function ApiIde({ api, work, journey }) {
         if (text && !hold) timers.current.vim = setTimeout(() => setVim(null), 4000);
     };
 
+    const nightCheck = () => {
+        const now = new Date();
+        if (!desktop() || nightPhase(now.getHours()) !== 'now') return;
+        const time = now.toLocaleTimeString(document.documentElement.lang || undefined, { hour: '2-digit', minute: '2-digit' });
+        setNight(api.night.text.replace('{time}', time));
+        found('night');
+    };
+
     const tryEdit = () => {
         const n = vimTries.current;
         vimTries.current = n + 1;
@@ -383,6 +392,7 @@ export default function ApiIde({ api, work, journey }) {
             if (!entry.isIntersecting) return;
             observer.disconnect();
             wait = setTimeout(() => run(0), reduced ? 0 : 1400);
+            timers.current.night = setTimeout(nightCheck, reduced ? 600 : 4200);
         }, { threshold: 0.4 });
         observer.observe(root);
 
@@ -403,6 +413,7 @@ export default function ApiIde({ api, work, journey }) {
             clearTimeout(timers.current.edit);
             clearTimeout(timers.current.vim);
             clearTimeout(timers.current.exit);
+            clearTimeout(timers.current.night);
             cancelAnimationFrame(frame);
             window.removeEventListener('pointermove', onPointer);
             stop();
@@ -478,9 +489,10 @@ export default function ApiIde({ api, work, journey }) {
                         <code><span className="ide-get">GET</span> {topic.path}</code>
                         <span>{topic.about}</span>
                     </p>
+                    <p className="ide-desktop">{api.desktop}</p>
                 </div>
 
-                <div className="ide-panel ide-response" style={{ '--z': `${Z.response}px`, '--d': '360ms' }}>
+                <div className={night ? 'ide-panel ide-response is-warned' : 'ide-panel ide-response'} style={{ '--z': `${Z.response}px`, '--d': '360ms' }}>
                     <p className="ide-tab">
                         <span>{api.response}</span>
                         {reply && (
@@ -489,6 +501,15 @@ export default function ApiIde({ api, work, journey }) {
                             </span>
                         )}
                     </p>
+                    {night && (
+                        <div className="ide-warn" role="alert">
+                            <p>
+                                <strong>{api.night.label}</strong>
+                                <span>{night}</span>
+                            </p>
+                            <button type="button" onClick={() => setNight(null)} aria-label={api.night.close}>×</button>
+                        </div>
+                    )}
                     <pre className={reply?.compile ? 'ide-out is-log' : 'ide-out'} ref={outRef} aria-live="polite" tabIndex={0} onClick={onOutClick} onKeyDown={onOutKey} data-lenis-prevent><code>
                         {reply?.compile ? shown : highlightJson(shown)}
                         {running && <span className="ide-caret" aria-hidden="true" />}

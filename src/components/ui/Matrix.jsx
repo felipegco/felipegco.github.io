@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { found } from '@/lib/eggs';
+import { desktop, found } from '@/lib/eggs';
 
 const WORD = 'matrix';
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*()+=-_[]{}<>?/\\|;:';
@@ -115,7 +115,7 @@ export default function Matrix({ text }) {
                 if (e.key === 'Escape') leave();
                 return;
             }
-            if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return;
+            if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || !desktop()) return;
             if (e.target.closest?.('input, textarea, select, [contenteditable], .ide-out')) return;
             buffer = (buffer + e.key.toLowerCase()).slice(-WORD.length);
             if (buffer !== WORD) return;
