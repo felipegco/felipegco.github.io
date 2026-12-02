@@ -3,10 +3,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadMotion } from '@/lib/motion';
 import { analyze, compileLog, httpError } from '@/lib/java-sim';
+import { found } from '@/lib/eggs';
 
 const WIDTH = 40;
 const VISIBLE = 11;
 const Z = { code: -120, request: 70, response: 20, front: 150, back: 30 };
+const EGGS = { '/coffee': 'teapot', '/cafe': 'teapot', '/teapot': 'teapot', '/hire': 'hire', '/contratar': 'hire' };
+const EGG_PATHS = new Set(Object.keys(EGGS));
+const EXIT = /^[ \t]*System\.exit\([^)]*\);?[ \t]*\n?/m;
+const VIM_TRIES = ["E21: Cannot make changes, 'modifiable' is off", "E45: 'readonly' option is set (add ! to override)"];
+
+function vimCommand(command, api) {
+    if (command === 'q') return 'E37: No write since last change (add ! to override)';
+    if (['q!', 'qa!', 'wq', 'wq!', 'x', 'x!'].includes(command)) return api.vim.exit;
+    if (command === 'w') return "E45: 'readonly' option is set (add ! to override)";
+    if (command === 'w!') return "E212: Can't open file for writing";
+    if (!command) return '';
+    return `E492: Not an editor command: ${command}`;
+}
 
 function format(body) {
     if (Array.isArray(body)) return `[\n${body.map((v) => `  ${JSON.stringify(v)}`).join(',\n')}\n]`;
@@ -97,6 +111,7 @@ export default function ApiIde({ api, work, journey }) {
     const topics = api.topics;
     const original = useMemo(() => controllerSource(api), [api]);
     const known = useMemo(() => new Set(topics.map((t) => t.call)), [topics]);
+    const paths = useMemo(() => new Set(topics.map((t) => t.path)), [topics]);
     const [code, setCode] = useState(original);
     const [editing, setEditing] = useState(false);
     const [scroll, setScroll] = useState({ top: 0, left: 0 });
@@ -105,6 +120,9 @@ export default function ApiIde({ api, work, journey }) {
     const [shown, setShown] = useState('');
     const [running, setRunning] = useState(false);
     const [hit, setHit] = useState(false);
+    const [extras, setExtras] = useState([]);
+    const [vim, setVim] = useState(null);
+    const [off, setOff] = useState(false);
     const rootRef = useRef(null);
     const rigRef = useRef(null);
     const pulseRef = useRef(null);
@@ -114,11 +132,14 @@ export default function ApiIde({ api, work, journey }) {
     const source = useRef(original);
     const current = useRef(0);
     const editingRef = useRef(false);
-    const timers = useRef({ type: 0, wait: 0, hit: 0, edit: 0 });
+    const extrasRef = useRef([]);
+    const vimTries = useRef(0);
+    const timers = useRef({ type: 0, wait: 0, hit: 0, edit: 0, vim: 0, exit: 0 });
 
-    const analysis = useMemo(() => analyze(code, known), [code, known]);
+    const analysis = useMemo(() => analyze(code, known, EGG_PATHS), [code, known]);
     const lines = code.split('\n');
-    const topic = topics[index];
+    const endpoints = [...topics, ...extras];
+    const topic = endpoints[index] ?? topics[0];
     const route = analysis.routes?.find((r) => r.path === topic.path);
     const anchorOf = (result, path) => {
         if (result.error) return result.error.line;
@@ -133,14 +154,25 @@ export default function ApiIde({ api, work, journey }) {
         clearTimeout(timers.current.hit);
     };
 
+    const extrasOf = (result) => {
+        if (result.error || !result.controller) return [];
+        return result.routes
+            .filter((r) => r.egg && !paths.has(r.path))
+            .map((r) => ({ id: r.path, name: r.path.split('/').pop(), path: r.path, about: api[EGGS[r.egg]].about, custom: true }));
+    };
+
     const respond = (i) => {
-        const result = analyze(source.current, known);
-        const t = topics[i];
-        if (result.error) return { ok: false, compile: true, status: api.compileError, text: compileLog(api.file, result.error), anchor: result.error.line };
+        const result = analyze(source.current, known, EGG_PATHS);
+        const t = [...topics, ...extrasRef.current][i] ?? topics[0];
+        if (result.error) return { ok: false, compile: true, status: api.compileError, text: compileLog(api.file, result.error), anchor: result.error.line, egg: result.error.egg };
         const r = result.controller ? result.routes.find((x) => x.path === t.path) : null;
         const anchor = anchorOf(result, t.path);
         if (!r) return { ok: false, status: '404 Not Found', text: format(httpError(404, 'Not Found', t.path)), anchor };
         if (r.verb !== 'Get') return { ok: false, status: '405 Method Not Allowed', text: format(httpError(405, 'Method Not Allowed', t.path)), anchor };
+        if (EGGS[r.egg] === 'teapot') {
+            return { ok: false, status: "418 I'm a teapot", text: format({ ...httpError(418, "I'm a teapot", t.path), message: api.teapot.message }), anchor, egg: 'teapot' };
+        }
+        if (EGGS[r.egg] === 'hire') return { ok: true, status: '201 Created', text: format(api.hire.body), anchor, egg: 'hire' };
         const served = topics.find((x) => x.call === r.call);
         return { ok: true, status: '200 OK', text: format(bodyOf(served, work, journey)), anchor };
     };
@@ -187,11 +219,13 @@ export default function ApiIde({ api, work, journey }) {
         return 1200;
     };
 
-    const run = (i, { instant = false } = {}) => {
+    const run = (target, { instant = false } = {}) => {
         stop();
+        const i = target < topics.length + extrasRef.current.length ? target : 0;
         setIndex(i);
         current.current = i;
         const result = respond(i);
+        if (result.egg) found(result.egg);
         setReply({ ...result, ms: result.compile ? 0 : 24 + Math.round(Math.random() * 30) });
         if (instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             setHit(true);
@@ -223,8 +257,17 @@ export default function ApiIde({ api, work, journey }) {
     const edit = (value) => {
         setCode(value);
         source.current = value;
+        const result = analyze(value, known, EGG_PATHS);
+        if (!result.error) {
+            const next = extrasOf(result);
+            extrasRef.current = next;
+            setExtras(next);
+        }
         clearTimeout(timers.current.edit);
-        timers.current.edit = setTimeout(() => run(current.current, { instant: true }), 280);
+        timers.current.edit = setTimeout(() => {
+            if (EXIT.test(source.current)) shutdown();
+            else run(current.current, { instant: true });
+        }, 280);
     };
 
     const restore = (e) => {
@@ -241,6 +284,17 @@ export default function ApiIde({ api, work, journey }) {
     const close = () => {
         editingRef.current = false;
         setEditing(false);
+    };
+
+    const shutdown = () => {
+        stop();
+        close();
+        setOff(true);
+        found('exit');
+        timers.current.exit = setTimeout(() => {
+            edit(source.current.replace(EXIT, ''));
+            setOff(false);
+        }, 2200);
     };
 
     const onEditorKey = (e) => {
@@ -274,6 +328,48 @@ export default function ApiIde({ api, work, journey }) {
         return () => document.removeEventListener('pointerdown', onDown);
     }, [editing]);
 
+    const say = (text, hold = false) => {
+        clearTimeout(timers.current.vim);
+        setVim(text ? { text, command: hold } : null);
+        if (text && !hold) timers.current.vim = setTimeout(() => setVim(null), 4000);
+    };
+
+    const tryEdit = () => {
+        const n = vimTries.current;
+        vimTries.current = n + 1;
+        found('vim');
+        say(VIM_TRIES[n] ?? api.vim.hint);
+    };
+
+    const onOutClick = () => {
+        if (window.matchMedia('(max-width: 1024px)').matches) return;
+        if (!window.getSelection()?.isCollapsed) return;
+        tryEdit();
+    };
+
+    const onOutKey = (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (vim?.command) {
+            e.preventDefault();
+            if (e.key === 'Escape') return say(null);
+            if (e.key === 'Enter') {
+                found('vim');
+                return say(vimCommand(vim.text.slice(1), api));
+            }
+            if (e.key === 'Backspace') return vim.text.length > 1 ? say(vim.text.slice(0, -1), true) : say(null);
+            if (e.key.length === 1) say(vim.text + e.key, true);
+            return;
+        }
+        if (e.key === ':') {
+            e.preventDefault();
+            return say(':', true);
+        }
+        if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete' || e.key === 'Enter') {
+            e.preventDefault();
+            tryEdit();
+        }
+    };
+
     useEffect(() => {
         loadMotion().then((motion) => motion.followHash());
     }, []);
@@ -305,6 +401,8 @@ export default function ApiIde({ api, work, journey }) {
             observer.disconnect();
             clearTimeout(wait);
             clearTimeout(timers.current.edit);
+            clearTimeout(timers.current.vim);
+            clearTimeout(timers.current.exit);
             cancelAnimationFrame(frame);
             window.removeEventListener('pointermove', onPointer);
             stop();
@@ -318,7 +416,7 @@ export default function ApiIde({ api, work, journey }) {
     };
 
     return (
-        <div className={editing ? 'ide is-editing' : 'ide'} ref={rootRef}>
+        <div className={['ide', editing && 'is-editing', off && 'is-off'].filter(Boolean).join(' ')} ref={rootRef}>
             <div className="ide-rig" ref={rigRef}>
                 <figure
                     className="ide-panel ide-code"
@@ -370,8 +468,8 @@ export default function ApiIde({ api, work, journey }) {
                     <h2 className="ide-title">{api.title}</h2>
                     <p className="ide-hint">{api.hint}</p>
                     <div className="ide-topics" role="group" aria-label={api.topicsLabel}>
-                        {topics.map((t, i) => (
-                            <button key={t.id} type="button" data-topic={i} aria-pressed={i === index} onClick={() => run(i, { instant: editing })}>
+                        {endpoints.map((t, i) => (
+                            <button key={t.id} type="button" className={t.custom ? 'is-custom' : undefined} data-topic={i} aria-pressed={i === index} onClick={() => run(i, { instant: editing })}>
                                 {t.name}
                             </button>
                         ))}
@@ -391,10 +489,16 @@ export default function ApiIde({ api, work, journey }) {
                             </span>
                         )}
                     </p>
-                    <pre className={reply?.compile ? 'ide-out is-log' : 'ide-out'} ref={outRef} aria-live="polite" tabIndex={0} data-lenis-prevent><code>
+                    <pre className={reply?.compile ? 'ide-out is-log' : 'ide-out'} ref={outRef} aria-live="polite" tabIndex={0} onClick={onOutClick} onKeyDown={onOutKey} data-lenis-prevent><code>
                         {reply?.compile ? shown : highlightJson(shown)}
                         {running && <span className="ide-caret" aria-hidden="true" />}
                     </code></pre>
+                    {vim && (
+                        <p className={vim.command ? 'ide-vim is-command' : 'ide-vim'} role="status">
+                            {vim.text}
+                            {vim.command && <span className="ide-caret" aria-hidden="true" />}
+                        </p>
+                    )}
                 </div>
 
                 <span className="ide-pulse" ref={pulseRef} aria-hidden="true" />

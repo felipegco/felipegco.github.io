@@ -436,10 +436,51 @@
     "edit": "Clique para editar",
     "editing": "Editando · Esc para sair",
     "restore": "Restaurar",
-    "compileError": "Erro de compilação"
+    "compileError": "Erro de compilação",
+    "teapot": {
+      "about": "Endpoint secreto. Peça um café.",
+      "message": "O servidor se recusa a passar café porque é um bule de chá (RFC 2324)."
+    },
+    "hire": {
+      "about": "Endpoint secreto. Boa escolha.",
+      "body": {
+        "status": "aceito",
+        "candidato": "Felipe Giacomini Cocco",
+        "inicio": "imediato",
+        "email": "fgiacominicocco@gmail.com",
+        "linkedin": "linkedin.com/in/felipegcocco",
+        "mensagem": "Ótima decisão. Me manda um e-mail e a gente conversa."
+      }
+    },
+    "vim": {
+      "hint": "A resposta vem do controller. Edite o código ao lado.",
+      "exit": "Ninguém sai do Vim. Mas você pode fechar a aba."
+    }
   },
   "project": {
     "back": "Voltar para todos os projetos",
     "backLabel": "Outros projetos"
+  },
+  "eggs": {
+    "greeting": "Achou o console? Então você é dos meus.",
+    "hints": [
+      "Toda API séria tem um GET /coffee. Crie um no PortfolioController (clique no código para editar).",
+      "Recrutador que chega até aqui tenta GET /hire.",
+      "A resposta da API é só leitura. Ou será que não?",
+      "Ainda tem mais coisa escondida para quem fala Java."
+    ],
+    "found": "Easter egg encontrado",
+    "label": "Easter eggs",
+    "open": "Ver easter eggs encontrados",
+    "close": "Fechar",
+    "missing": "???",
+    "done": "Você achou todos. Me manda um e-mail contando, vou gostar de saber.",
+    "names": {
+      "teapot": "418 I'm a teapot",
+      "hire": "GET /hire",
+      "vim": "Ninguém sai do Vim",
+      "exit": "System.exit(0)",
+      "deprecated": "@Deprecated"
+    }
   }
 }

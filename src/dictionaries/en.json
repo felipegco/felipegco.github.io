@@ -436,10 +436,51 @@
     "edit": "Click to edit",
     "editing": "Editing · Esc to exit",
     "restore": "Restore",
-    "compileError": "Compilation failed"
+    "compileError": "Compilation failed",
+    "teapot": {
+      "about": "Secret endpoint. Ask for coffee.",
+      "message": "The server refuses to brew coffee because it is, permanently, a teapot (RFC 2324)."
+    },
+    "hire": {
+      "about": "Secret endpoint. Good call.",
+      "body": {
+        "status": "accepted",
+        "candidate": "Felipe Giacomini Cocco",
+        "start": "immediately",
+        "email": "fgiacominicocco@gmail.com",
+        "linkedin": "linkedin.com/in/felipegcocco",
+        "message": "Great decision. Send me an email and let's talk."
+      }
+    },
+    "vim": {
+      "hint": "The response comes from the controller. Edit the code instead.",
+      "exit": "Nobody exits Vim. You can close the tab, though."
+    }
   },
   "project": {
     "back": "Back to all projects",
     "backLabel": "Other projects"
+  },
+  "eggs": {
+    "greeting": "Found the console? Then you're one of us.",
+    "hints": [
+      "Every serious API has a GET /coffee. Create one in PortfolioController (click the code to edit).",
+      "Recruiters who make it this far try GET /hire.",
+      "The API response is read-only. Or is it?",
+      "There is more hidden in there for those who speak Java."
+    ],
+    "found": "Easter egg found",
+    "label": "Easter eggs",
+    "open": "See easter eggs found",
+    "close": "Close",
+    "missing": "???",
+    "done": "You found them all. Send me an email about it, I'd love to know.",
+    "names": {
+      "teapot": "418 I'm a teapot",
+      "hire": "GET /hire",
+      "vim": "Nobody exits Vim",
+      "exit": "System.exit(0)",
+      "deprecated": "@Deprecated"
+    }
   }
 }

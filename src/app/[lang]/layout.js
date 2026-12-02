@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "../globals.css";
 import { getDictionary } from "@/lib/get-dictionary";
+import EasterEggs from "@/components/ui/EasterEggs";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -27,6 +28,7 @@ export async function generateStaticParams() {
 
 export default async function RootLayout({ children, params }) {
     const { lang } = await params;
+    const dict = await getDictionary(lang);
 
     return (
         <html lang={lang} suppressHydrationWarning>
@@ -35,6 +37,7 @@ export default async function RootLayout({ children, params }) {
         </head>
         <body className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
         {children}
+        <EasterEggs eggs={dict.eggs} />
         </body>
         </html>
     );

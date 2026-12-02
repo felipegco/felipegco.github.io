@@ -15,7 +15,7 @@ function fail(lines, line, message, column, detail = []) {
     return { error: { line, message, column: Math.max(column, 0), detail, source: lines[line] ?? '' } };
 }
 
-export function analyze(source, known) {
+export function analyze(source, known, eggs) {
     const lines = source.split('\n');
     let depth = 0;
 
@@ -25,6 +25,11 @@ export function analyze(source, known) {
         const code = blankStrings(raw);
         const text = code.trim();
         const annotation = text.match(/^@(\w*)/);
+        if (annotation?.[1] === 'Deprecated') {
+            const result = fail(lines, i, 'Felipe is not @Deprecated', raw.indexOf('@') + 1, ['  note: still maintained, still shipping']);
+            result.error.egg = 'deprecated';
+            return result;
+        }
         if (annotation && !ANNOTATIONS.has(annotation[1])) {
             return fail(lines, i, 'cannot find symbol', raw.indexOf('@') + 1, [`  symbol: class ${annotation[1] || '?'}`]);
         }
@@ -63,6 +68,11 @@ export function analyze(source, known) {
                 break;
             }
         }
+        const path = base + mapping[2];
+        if (eggs?.has(mapping[2])) {
+            routes.push({ verb: mapping[1], path, call: null, egg: mapping[2], start: i, end });
+            continue;
+        }
         const at = lines.slice(j + 1, end).findIndex((line) => /^\s*return\b/.test(line));
         if (at < 0) return fail(lines, end, 'missing return statement', lines[end].indexOf('}'));
         const line = j + 1 + at;
@@ -76,7 +86,7 @@ export function analyze(source, known) {
         if (!known.has(call)) {
             return fail(lines, line, 'cannot find symbol', lines[line].indexOf('.'), [`  symbol:   method ${parts[2]}()`, `  location: variable ${parts[1]}`]);
         }
-        routes.push({ verb: mapping[1], path: base + mapping[2], call, start: i, end });
+        routes.push({ verb: mapping[1], path, call, start: i, end });
     }
 
     return { controller, routes };
