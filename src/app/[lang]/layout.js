@@ -2,6 +2,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "../globals.css";
 import { getDictionary } from "@/lib/get-dictionary";
 import EasterEggs from "@/components/ui/EasterEggs";
+import Matrix from "@/components/ui/Matrix";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -38,6 +39,7 @@ export default async function RootLayout({ children, params }) {
         <body className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
         {children}
         <EasterEggs eggs={dict.eggs} />
+        <Matrix text={dict.eggs.matrix} />
         </body>
         </html>
     );

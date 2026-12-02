@@ -467,6 +467,7 @@
       "Every serious API has a GET /coffee. Create one in PortfolioController (click the code to edit).",
       "Recruiters who make it this far try GET /hire.",
       "The API response is read-only. Or is it?",
+      "Follow the white rabbit: type the name of the simulation you live in.",
       "There is more hidden in there for those who speak Java."
     ],
     "found": "Easter egg found",
@@ -480,7 +481,21 @@
       "hire": "GET /hire",
       "vim": "Nobody exits Vim",
       "exit": "System.exit(0)",
-      "deprecated": "@Deprecated"
+      "deprecated": "@Deprecated",
+      "matrix": "You're in a simulation"
+    },
+    "matrix": {
+      "lines": [
+        "Wake up, Neo...",
+        "The Matrix has you...",
+        "Follow the white rabbit.",
+        "Knock, knock, Neo."
+      ],
+      "blue": "Blue pill",
+      "blueHint": "back to the site",
+      "red": "Red pill",
+      "redHint": "see how deep the rabbit hole goes",
+      "exit": "Esc to leave the Matrix"
     }
   }
 }

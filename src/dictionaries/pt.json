@@ -467,6 +467,7 @@
       "Toda API séria tem um GET /coffee. Crie um no PortfolioController (clique no código para editar).",
       "Recrutador que chega até aqui tenta GET /hire.",
       "A resposta da API é só leitura. Ou será que não?",
+      "Siga o coelho branco: digite o nome da simulação em que você vive.",
       "Ainda tem mais coisa escondida para quem fala Java."
     ],
     "found": "Easter egg encontrado",
@@ -480,7 +481,21 @@
       "hire": "GET /hire",
       "vim": "Ninguém sai do Vim",
       "exit": "System.exit(0)",
-      "deprecated": "@Deprecated"
+      "deprecated": "@Deprecated",
+      "matrix": "Você está em uma simulação"
+    },
+    "matrix": {
+      "lines": [
+        "Acorde, Neo...",
+        "A Matrix possui você...",
+        "Siga o coelho branco.",
+        "Toc, toc, Neo."
+      ],
+      "blue": "Pílula azul",
+      "blueHint": "voltar para o site",
+      "red": "Pílula vermelha",
+      "redHint": "ver até onde vai a toca do coelho",
+      "exit": "Esc para sair da Matrix"
     }
   }
 }
