@@ -24,12 +24,17 @@ export default function Footer({ dict, base = '', top = 'about', builtAt }) {
             root.style.setProperty('--footer-h', `${footer.offsetHeight}px`);
         };
 
-        const observer = new ResizeObserver(fit);
+        let frame = 0;
+        const observer = new ResizeObserver(() => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(fit);
+        });
         observer.observe(footer);
         document.fonts.ready.then(fit);
         fit();
         return () => {
             observer.disconnect();
+            cancelAnimationFrame(frame);
             root.style.removeProperty('--footer-h');
         };
     }, []);

@@ -111,18 +111,24 @@ export default function Journey({ dict, builtAt }) {
             motion.ScrollTrigger.refresh();
         };
 
-        const resize = new ResizeObserver(() => {
+        let frame = 0;
+        const later = (fn) => () => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(fn);
+        };
+
+        const resize = new ResizeObserver(later(() => {
             if (!trigger) return;
             measure();
             if (!fits()) flatten();
             else apply();
-        });
+        }));
 
-        const grow = new ResizeObserver(() => {
+        const grow = new ResizeObserver(later(() => {
             if (!trigger) return;
             measure();
             apply();
-        });
+        }));
 
         Promise.all([loadMotion(), document.fonts.ready]).then(([loaded]) => {
             if (disposed) return;
@@ -153,6 +159,7 @@ export default function Journey({ dict, builtAt }) {
 
         return () => {
             disposed = true;
+            cancelAnimationFrame(frame);
             resize.disconnect();
             grow.disconnect();
             removeStops?.();
